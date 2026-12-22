@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- (c) 2026 PediaOS (Dr Vignesh N). All rights reserved. Contact: contact@pediaos.com -->
-<html lang="en">
+<html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,6 +19,8 @@
 <meta property="og:image" content="https://steth.pediaos.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<script>addEventListener("error",()=>document.documentElement.classList.remove("boot"))</script>
+<noscript><style>html.boot .app>:not(.top){visibility:visible}</style></noscript>
 <title>Stethoscape · Paediatric auscultation simulator by PediaOS</title>
 <style>
 /* Fraunces, Figtree and IBM Plex Mono: SIL Open Font License 1.1 */
@@ -30,7 +32,7 @@
 /* The bedside console: the child, the stethoscope in your hand, the monitor.
    Colour means body system: crimson heart, teal lungs, amber abdomen. The monitor is the one loud object. */
 :root {
-  --ground: #E6ECEA; --sheet: #FFFFFF; --sheet-2: #F3F6F5; --ink: #12202A; --ink-2: #52616D; --line: #D3DCD8; --line-2: #B9C4C0;
+  --ground: #E6ECEA; --sheet: #FFFFFF; --sheet-2: #F3F6F5; --ink: #12202A; --ink-2: #52616D; --track: #D9E1DE; --line: #D3DCD8; --line-2: #B9C4C0;
   --accent: #B0153C; --accent-ink: #FFFFFF; --accent-soft: #F8DEE5;
   --lung: #0C7473; --lung-soft: #D3EEEC; --gut: #93560F; --gut-soft: #F5E7D3;
   --sys: var(--accent); --sys-soft: var(--accent-soft);
@@ -39,12 +41,13 @@
   --monitor: #08101A; --monitor-2: #101A29; --monitor-line: #22324A; --monitor-ink: #DFE8F4; --monitor-dim: #8E9DB5;
   --phosphor: #5EE3B7; --amber: #FFD37E;
   /* type is built into the file: soft-serif headings (Fraunces), clean reading text (Figtree), the monitor in IBM Plex Mono */
+  --r-s: 8px; --r-m: 12px; --r-l: 18px; --r-pill: 999px;
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --ground: #0B1114; --sheet: #141C21; --sheet-2: #1A242B; --ink: #E4EBEF; --ink-2: #9BAAB4; --line: #25323B; --line-2: #37474F;
+  --ground: #0B1114; --sheet: #141C21; --sheet-2: #1A242B; --ink: #E4EBEF; --ink-2: #9BAAB4; --track: #202C34; --line: #25323B; --line-2: #37474F;
   --accent: #FF5A7C; --accent-ink: #2A0712; --accent-soft: #3B1622;
   --lung: #3CC8C2; --lung-soft: #0F2F2E; --gut: #E8AE5C; --gut-soft: #35260F;
   --ok: #52D18D; --ok-soft: #10301F; --bad: #FF7466; --bad-soft: #3A1714; --focus: #6EA8FF;
@@ -52,7 +55,7 @@
   --monitor: #060B13; --monitor-2: #0E1724;
   color-scheme: dark; } }
 :root[data-theme="dark"] {
-  --ground: #0B1114; --sheet: #141C21; --sheet-2: #1A242B; --ink: #E4EBEF; --ink-2: #9BAAB4; --line: #25323B; --line-2: #37474F;
+  --ground: #0B1114; --sheet: #141C21; --sheet-2: #1A242B; --ink: #E4EBEF; --ink-2: #9BAAB4; --track: #202C34; --line: #25323B; --line-2: #37474F;
   --accent: #FF5A7C; --accent-ink: #2A0712; --accent-soft: #3B1622;
   --lung: #3CC8C2; --lung-soft: #0F2F2E; --gut: #E8AE5C; --gut-soft: #35260F;
   --ok: #52D18D; --ok-soft: #10301F; --bad: #FF7466; --bad-soft: #3A1714; --focus: #6EA8FF;
@@ -69,22 +72,28 @@ body[data-sys="quiz"] { --sys: var(--ink); --sys-soft: var(--sheet-2); }
 /* sizes that follow the window height use the stable (small) viewport where the browser has it */
 :root { --vh: 100vh; }
 @supports (height: 100svh) { :root { --vh: 100svh; } }
-body { background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body { background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+html.boot .app > :not(.top) { visibility: hidden; }
+.boot-note { position: absolute; left: 0; right: 0; top: 40vh; text-align: center; color: var(--ink-2); }
 .app { max-width: 1440px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 36px; }
 
 /* ---------- controls ---------- */
-.seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--sheet); }
-.seg button { border: 0; background: transparent; padding: 7px 15px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
-.seg.small button { padding: 5px 11px; font-size: 13.5px; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 3px; gap: 2px; border: 0; border-radius: var(--r-pill); background: var(--track); }
+.seg button { border: 0; background: transparent; padding: 7px 15px; border-radius: var(--r-pill); font-weight: 600; font-size: 0.875rem; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.seg button { position: relative; min-height: 38px; min-width: 44px; transition: color .12s, background-color .12s, box-shadow .12s; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.seg.mode button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); box-shadow: none; }
+.seg.small button { padding: 5px 13px; font-size: 0.875rem; }
 .seg.dark { background: var(--monitor-2); border-color: var(--monitor-line); }
 .seg.dark button { color: var(--monitor-dim); }
-.seg.dark button[aria-pressed="true"] { background: var(--monitor-ink); color: var(--monitor); }
+.seg.dark button:hover { color: var(--monitor-ink); }
+.seg.dark button[aria-pressed="true"] { background: #22324A; color: #fff; box-shadow: inset 0 0 0 1.5px var(--monitor-dim); }
 /* on/off toggles carry a small box that fills when on */
-.toggle { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-2); background: var(--sheet); border-radius: 8px; padding: 5px 10px; font-weight: 700; font-size: 13.5px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.toggle { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-2); background: var(--sheet); border-radius: var(--r-s); padding: 5px 10px; font-weight: 600; font-size: 0.875rem; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .toggle::before { content: ""; width: 9px; height: 9px; border-radius: 3px; border: 1.6px solid currentColor; flex: none; }
 .toggle[aria-pressed="true"] { color: var(--ink); border-color: var(--ink-2); }
 .toggle[aria-pressed="true"]::before { background: var(--sys); border-color: var(--sys); }
@@ -93,19 +102,29 @@ button, select, input { font: inherit; color: inherit; }
 .toggle.dark[aria-pressed="true"] { color: var(--monitor-ink); border-color: #3A4D68; }
 .toggle.dark[aria-pressed="true"]::before { background: var(--phosphor); border-color: var(--phosphor); }
 #dailyBtn::before { display: none; }
-.btn { border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 14px; cursor: pointer; border: 1px solid var(--line-2); background: var(--sheet); color: var(--ink); white-space: nowrap; }
+.btn { border-radius: var(--r-pill); padding: 8px 16px; font-weight: 600; font-size: 0.875rem; cursor: pointer; border: 1px solid var(--line-2); background: var(--sheet); color: var(--ink); white-space: nowrap; }
 .btn.primary { background: var(--sys); border-color: var(--sys); color: var(--accent-ink); }
-.link { border: 0; background: none; padding: 4px 2px; font-weight: 700; font-size: 14px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link { border: 0; background: none; padding: 4px 2px; font-weight: 600; font-size: 0.875rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link:hover { color: var(--ink); }
 
+/* every control answers to a 44px finger; chips draw at 36px and reach 4px further on each side */
+.btn, .pick select { min-height: 44px; }
+.toggle, .pchip, .spot-btn, .vopt { position: relative; min-height: 36px; min-width: 44px; }
+.link, .fold { min-height: 44px; min-width: 44px; justify-content: center; }
+.seg button::after, .toggle::after, .pchip::before, .spot-btn::before, .vopt::before { content: ""; position: absolute; inset: -5px 0; }
+.btn, .pchip, .spot-btn, .vopt, .opt, .toggle { transition: background-color .12s, border-color .12s, color .12s, transform .08s; }
+.btn:active, .pchip:active, .spot-btn:active, .vopt:active, .opt:active:not(:disabled) { transform: scale(0.97); }
+.btn:hover { border-color: var(--ink-2); }
+.btn.primary:hover { background: color-mix(in srgb, var(--sys) 88%, #000); }
+
 /* ---------- header ---------- */
-.top { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px 22px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .logo { width: 32px; height: 32px; color: var(--accent); flex: none; }
 .brand-text { margin: 0; display: grid; line-height: 1.05; }
-.name { font-family: var(--font-display); font-weight: 700; font-size: 25px; letter-spacing: -0.015em; }
-.sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
-.credit { margin: 0; justify-self: end; font-size: 14px; color: var(--ink-2); }
+.name { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.015em; }
+.sub { font-size: 0.875rem; color: var(--ink-2); margin-top: 2px; }
+.credit { margin: 0 0 0 auto; font-size: 0.875rem; color: var(--ink-2); }
 .credit a { color: inherit; text-decoration: none; display: inline-block; padding: 12px 0; margin: -12px 0; }
 .credit a:hover { text-decoration: underline; }
 .credit b { font-family: var(--font-display); font-weight: 600; color: var(--accent); }
@@ -114,27 +133,27 @@ button, select, input { font: inherit; color: inherit; }
 .board { margin-top: 12px; }
 body[data-mode="quiz"] .board { display: none; }
 .board-head { display: flex; align-items: flex-end; gap: 8px; }
-.board-tabs { display: flex; gap: 4px; padding-left: 10px; min-width: 0; }
-.board-tabs button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: 12px 12px 0 0; padding: 8px 14px 7px; font-family: var(--font-display); font-weight: 600; font-size: 16.5px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.board-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 10px; min-width: 0; }
+.board-tabs button { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: var(--r-m) 12px 0 0; padding: 8px 14px 7px; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .board-tabs button:hover { color: var(--ink); }
 .board-tabs button[aria-selected="true"] { background: var(--sheet); border-color: var(--line); color: var(--ink); position: relative; top: 1px; }
 /* folded: the tabs stay, the sheet of patients goes */
-.board.folded .board-tabs button[aria-selected="true"] { top: 0; border-bottom: 1px solid var(--line); border-radius: 12px; }
-.fold { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 10px 9px; font-weight: 700; font-size: 13.5px; color: var(--ink-2); cursor: pointer; white-space: nowrap; border-radius: 8px; }
+.board.folded .board-tabs button[aria-selected="true"] { top: 0; border-bottom: 1px solid var(--line); border-radius: var(--r-m); }
+.fold { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 10px 9px; font-weight: 600; font-size: 0.875rem; color: var(--ink-2); cursor: pointer; white-space: nowrap; border-radius: var(--r-s); }
 .fold:hover { color: var(--ink); }
 .chev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(2px) rotate(-135deg); }
 .board.folded .chev { transform: translateY(-2px) rotate(45deg); }
 .board-tabs .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .board-tabs [data-board="lungs"] .dot { background: var(--lung); }
 .board-tabs [data-board="abdomen"] .dot { background: var(--gut); }
-.count { font-family: var(--font-body); font-weight: 700; font-size: 12px; color: var(--ink-2); background: var(--sheet-2); border-radius: 999px; padding: 1px 7px; }
-.pbody { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.count { font-family: var(--font-body); font-weight: 600; font-size: 0.75rem; color: var(--ink-2); background: var(--sheet-2); border-radius: var(--r-pill); padding: 1px 7px; }
+.pbody { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 14px; }
 .psubs { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.psub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
-.ps-h { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-right: 2px; }
+.psub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+.ps-h { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); margin-right: 2px; }
 .pchips { display: contents; }
-.pchip { position: relative; border: 1px solid var(--line-2); background: var(--sheet-2); color: var(--ink); border-radius: 9px; padding: 5px 11px; font-weight: 700; font-size: 14px; line-height: 1.25; cursor: pointer; white-space: nowrap; }
-.pchip:hover { border-color: var(--ink-2); }
+.pchip { border: 1px solid transparent; background: var(--ground); color: var(--ink); border-radius: var(--r-s); padding: 5px 11px; font-weight: 600; font-size: 0.875rem; line-height: 1.25; cursor: pointer; white-space: nowrap; }
+.pchip:hover, .spot-btn:hover, .vopt:hover:not(:disabled) { border-color: var(--line-2); }
 .pbody[data-sys="heart"] .pchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .pbody[data-sys="lungs"] .pchip[aria-pressed="true"] { background: var(--lung); border-color: var(--lung); color: var(--accent-ink); }
 .pbody[data-sys="abdomen"] .pchip[aria-pressed="true"] { background: var(--gut); border-color: var(--gut); color: var(--accent-ink); }
@@ -144,15 +163,15 @@ body[data-mode="quiz"] .board { display: none; }
 /* ---------- the case: the head of the patient's page, above the child and the stethoscope ---------- */
 .casebar { grid-area: case; min-width: 0; padding: 0 2px; }
 .case-title { margin: 0; display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
-.case-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(27px, 2.6vw, 36px); line-height: 1.08; letter-spacing: -0.018em; text-wrap: balance; }
-.sys-pill { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.case-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 2.6vw, 2.25rem); line-height: 1.08; letter-spacing: -0.018em; text-wrap: balance; }
+.sys-pill { font-size: 0.875rem; font-weight: 600; padding: 3px 10px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent); }
 .sys-pill[data-sys="lungs"] { background: var(--lung-soft); color: var(--lung); }
 .sys-pill[data-sys="abdomen"] { background: var(--gut-soft); color: var(--gut); }
 .sys-pill[data-sys="quiz"] { background: var(--ink); color: var(--sheet); }
-.case-line { margin: 6px 0 0; font-size: 16.5px; color: var(--ink); max-width: 76ch; }
+.case-line { margin: 6px 0 0; font-size: 1rem; color: var(--ink); max-width: 76ch; }
 .case-age { font-weight: 700; }
 .case-age::after { content: ","; }
-.case-tag { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); min-height: 1.2em; }
+.case-tag { margin: 2px 0 0; font-size: 0.875rem; color: var(--ink-2); min-height: 1.2em; }
 
 /* ---------- the console ----------
    wide:    case + child + stethoscope on the left, the monitor down the right
@@ -168,11 +187,14 @@ body[data-mode="quiz"] .board { display: none; }
   .console { grid-template-columns: minmax(0, 1fr); grid-template-areas: "case" "patient" "tray" "device"; }
 }
 
+.console { transition: opacity .15s; }
+.console[aria-busy="true"] { opacity: 0.55; }
+
 /* the child */
-.patient { background: var(--sheet); border: 1px solid var(--line); border-radius: 20px; padding: 12px; min-width: 0; }
+.patient { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 12px; min-width: 0; }
 .patient-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.layers { display: flex; flex-wrap: wrap; gap: 6px; }
-.torso-wrap { position: relative; border-radius: 14px; background: radial-gradient(120% 90% at 50% 35%, var(--sheet-2), var(--sheet) 75%); display: grid; place-items: center; padding: 6px 4px; }
+.layers { display: flex; flex-wrap: wrap; gap: 8px; }
+.torso-wrap { position: relative; border-radius: var(--r-m); background: radial-gradient(120% 90% at 50% 35%, var(--sheet-2), var(--sheet) 75%); display: grid; place-items: center; padding: 6px 4px; }
 /* the body keeps to the window height so the whole console fits on screen once scrolled to */
 #torso { width: 100%; max-width: 440px; max-height: max(360px, min(560px, calc(var(--vh) - 320px))); aspect-ratio: 400 / 560; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; display: block; }
 @media (max-width: 1239px) { #torso { max-height: max(340px, min(560px, calc(var(--vh) - 390px))); } }
@@ -189,20 +211,20 @@ body[data-mode="quiz"] .board { display: none; }
 .lm.costal { opacity: 0.45; }
 .lm.spine { stroke-width: 2; opacity: 0.3; }
 .lm-dot { fill: #2E180C; opacity: 0.6; }
-.lmt { font: 600 9px var(--font-body); fill: #351C0F; }
+.lmt { font: 600 calc(11px * var(--k, 1)) var(--font-body); fill: #351C0F; }
 .site circle { fill: var(--sheet); stroke: var(--accent); stroke-width: 1.3; }
-.site text { font: 700 8px var(--font-body); fill: var(--accent); text-anchor: middle; }
+.site text { font: 700 calc(11px * var(--k, 1)) var(--font-body); fill: var(--accent); text-anchor: middle; }
 .rsite circle { fill: none; stroke: #2E180C; stroke-opacity: 0.55; stroke-width: 1; stroke-dasharray: 2 2.5; }
-.rsite text { font: 500 8.5px var(--font-body); fill: var(--mark-2); }
+.rsite text { font: 500 calc(11px * var(--k, 1)) var(--font-body); fill: var(--mark); }
 #radiation { pointer-events: none; }
 .rad-path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 5 4; stroke-linecap: round; animation: radflow 1.1s linear infinite; }
 @keyframes radflow { to { stroke-dashoffset: -18; } }
 .rad-head { fill: var(--accent); }
 .rad-ring { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 3; }
-.rad-lab { font: 700 9.5px var(--font-body); fill: var(--accent); paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; stroke-linejoin: round; }
+.rad-lab { font: 700 calc(12px * var(--k, 1)) var(--font-body); fill: var(--accent); paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; stroke-linejoin: round; }
 #torso[data-view="front"] .lm-back, #torso[data-view="back"] .lm-front { display: none; }
 #torso.no-lm #landmarks { display: none; }
-.viewtag { font: 700 10px var(--font-body); letter-spacing: 0.2em; fill: var(--mark-2); }
+.viewtag { font: 600 calc(11px * var(--k, 1)) var(--font-body); letter-spacing: 0.08em; fill: var(--mark); }
 #heat { transition: opacity 0.25s; }
 .cov-dot { fill: color-mix(in srgb, var(--lung) 16%, transparent); stroke: var(--lung); stroke-width: 1; stroke-dasharray: 3 3; }
 .tap-ring { fill: none; stroke: var(--ink); stroke-width: 2.2; transform-box: fill-box; transform-origin: center; animation: tapring 0.6s ease-out forwards; pointer-events: none; }
@@ -215,15 +237,16 @@ body[data-mode="quiz"] .board { display: none; }
 .scope-dia { fill: color-mix(in srgb, var(--sheet) 40%, transparent); stroke: var(--ink); stroke-width: 1.2; }
 .scope[data-piece="bell"] .scope-bell { fill: color-mix(in srgb, var(--ink) 35%, transparent); }
 .scope[data-piece="bell"] .scope-dia { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
-.tap-hint { position: absolute; left: 50%; top: 76%; transform: translate(-50%, -50%); display: grid; gap: 2px; text-align: center; padding: 12px 16px; border-radius: 14px; background: var(--sheet); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(10, 20, 30, 0.12); pointer-events: none; width: max-content; max-width: 86%; }
-.tap-hint strong { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
-.tap-hint span { font-size: 13.5px; color: var(--ink-2); }
-.breath-pill { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--sheet); border: 1px solid var(--line); color: var(--ink-2); pointer-events: none; }
+.tap-hint { position: absolute; left: 50%; top: 76%; transform: translate(-50%, -50%); display: grid; gap: 2px; text-align: center; padding: 12px 16px; border-radius: var(--r-m); background: var(--sheet); border: 1px solid var(--line); pointer-events: none; width: max-content; max-width: 86%; }
+@media (max-width: 860px) { .tap-hint { display: none; } }
+.tap-hint strong { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; }
+.tap-hint span { font-size: 0.875rem; color: var(--ink-2); }
+.breath-pill { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: var(--r-pill); background: var(--sheet); border: 1px solid var(--line); color: var(--ink-2); pointer-events: none; }
 .breath-track { width: 40px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .breath-track i { display: block; height: 100%; background: var(--lung); transform-origin: left center; }
 /* phones: a live thumbnail of the inside view while the monitor is out of sight */
 /* phones: a live mini monitor sits on the body so you can watch while you listen; tap to enlarge, drag to any corner */
-.pip { position: absolute; z-index: 3; width: clamp(112px, 36%, 150px); aspect-ratio: 600 / 650; padding: 0; border: 2px solid var(--monitor-line); border-radius: 12px; background: var(--monitor); overflow: hidden; cursor: grab; touch-action: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); transition: width 0.18s ease; }
+.pip { position: absolute; z-index: 3; width: clamp(112px, 36%, 150px); aspect-ratio: 600 / 650; padding: 0; border: 2px solid var(--monitor-line); border-radius: var(--r-m); background: var(--monitor); overflow: hidden; cursor: grab; touch-action: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); transition: width 0.18s ease; }
 .pip.big { width: min(82%, 340px, calc(var(--vh) * 0.62)); }
 .pip.dragging { cursor: grabbing; transition: none; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42); }
 .pip[data-corner="tl"] { left: 8px; top: 8px; }
@@ -231,36 +254,35 @@ body[data-mode="quiz"] .board { display: none; }
 .pip[data-corner="bl"] { left: 8px; bottom: 10px; }
 .pip[data-corner="br"] { right: 8px; bottom: 10px; }
 .pip canvas { display: block; width: 100%; height: 100%; }
-.pip-cap { position: absolute; left: 6px; bottom: 6px; padding: 3px 6px; border-radius: 6px; background: rgba(6, 10, 20, 0.76); color: #DFE8F4; font: 700 10.5px/1 var(--font-body); pointer-events: none; }
-.pip-ico { position: absolute; right: 5px; top: 5px; width: 20px; height: 20px; padding: 3px; border-radius: 6px; background: rgba(6, 10, 20, 0.76); fill: none; stroke: #DFE8F4; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.pip-cap { position: absolute; left: 6px; bottom: 6px; padding: 3px 6px; border-radius: var(--r-s); background: rgba(6, 10, 20, 0.76); color: #DFE8F4; font: 600 0.75rem/1 var(--font-body); pointer-events: none; }
+.pip-ico { position: absolute; right: 5px; top: 5px; width: 20px; height: 20px; padding: 3px; border-radius: var(--r-s); background: rgba(6, 10, 20, 0.76); fill: none; stroke: #DFE8F4; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .pip .shrink, .pip.big .grow { display: none; }
 .pip.big .shrink { display: inline; }
 .pip.big .pip-cap { display: none; }
 .spots { display: grid; gap: 8px; margin-top: 10px; }
-.spot-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.sr-h { font-size: 13px; font-weight: 700; color: var(--ink-2); min-width: 86px; }
-.spot-btn { border: 1px solid var(--line-2); background: var(--sheet-2); border-radius: 8px; padding: 4px 9px; font-weight: 700; font-size: 13.5px; color: var(--ink); cursor: pointer; white-space: nowrap; }
-.spot-btn:hover { border-color: var(--ink-2); }
+.spot-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sr-h { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); min-width: 86px; }
+.spot-btn { border: 1px solid transparent; background: var(--ground); border-radius: var(--r-s); padding: 4px 9px; font-weight: 600; font-size: 0.875rem; color: var(--ink); cursor: pointer; white-space: nowrap; }
 .spot-btn.rad { border-style: dashed; border-color: var(--accent); }
 .spot-btn[aria-pressed="true"] { border-style: solid; border-color: var(--sys); background: var(--sys-soft); color: var(--sys); }
 .spot-btn.done { border-color: var(--ok); }
 .spot-btn.done::after { content: " \2713"; color: var(--ok); }
-.sr-note { font-size: 14px; color: var(--ink-2); }
+.sr-note { font-size: 0.875rem; color: var(--ink-2); }
 
 /* the stethoscope in your hand: what you hear, then what you can change */
 .tray { min-width: 0; display: grid; gap: 4px; align-content: start; }
-.readout { background: var(--sheet); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.readout { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
 .ro-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .ro-head .btn { flex: none; }
 .spot { margin: 0; display: grid; min-width: 0; }
-.spot-k { font-size: 13px; font-weight: 700; color: var(--ink-2); }
-.spot-name { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.15; letter-spacing: -0.01em; }
-.spot-desc { font-size: 14px; color: var(--ink-2); min-height: 1.3em; }
+.spot-k { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.spot-name { font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.01em; }
+.spot-desc { font-size: 0.875rem; color: var(--ink-2); min-height: 1.3em; }
 .hearing { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
-.hearing li { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; align-items: center; font-size: 15px; }
+.hearing li { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; align-items: center; font-size: 1rem; }
 .hearing li.quiet { grid-template-columns: 1fr; color: var(--ink-2); }
 .hearing .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.hearing .bar i { display: block; height: 100%; background: var(--ink-2); border-radius: 3px; }
+.hearing .bar i { display: block; height: 100%; background: var(--ink-2); border-radius: 3px; transition: width .18s ease-out; }
 .hearing .k-murmur .bar i { background: var(--accent); }
 .hearing .k-lung .bar i { background: var(--lung); }
 .hearing .k-bowel .bar i { background: var(--gut); }
@@ -270,61 +292,63 @@ body[data-mode="quiz"] .board { display: none; }
 .hearing li.k-perc b, .hearing li.k-voice b { color: var(--ink); }
 /* below the wide layout the readout moves above the child, compact and fixed in height
    (so the body never jumps under a finger) and pinned to the top of the screen while scrolling */
-.patient .readout { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; height: 104px; overflow: hidden; align-content: start; margin-bottom: 8px; padding: 8px 10px 8px 12px; gap: 5px; border-radius: 12px; background: var(--sheet-2); border-color: var(--line); }
+.patient .readout { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; height: 7rem; overflow: hidden; align-content: start; margin-bottom: 8px; padding: 8px 10px 8px 12px; gap: 5px; border-radius: var(--r-m); background: var(--sheet-2); border-color: var(--line); }
 .patient .ro-head { align-items: center; }
 .patient .spot-k { display: none; }
-.patient .spot-name { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.patient .spot-desc { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; }
-.patient .ro-head .btn { padding: 7px 13px; font-size: 13.5px; }
-.patient .hearing { display: flex; flex-wrap: wrap; gap: 2px 14px; max-height: 42px; overflow: hidden; }
-.patient .hearing li { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; line-height: 1.45; }
+.patient .spot-name { font-size: 1.125rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.patient .spot-desc { font-size: 0.875rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; min-height: 0; }
+.patient .ro-head .btn { padding: 7px 13px; font-size: 0.875rem; }
+.patient .hearing { display: flex; flex-wrap: wrap; gap: 2px 14px; max-height: 2.9em; overflow: hidden; }
+.patient .hearing li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; line-height: 1.45; }
 .patient .hearing li .bar { width: 26px; height: 5px; flex: none; }
 .patient .hearing li.quiet, .patient .hearing li.k-perc, .patient .hearing li.k-voice { display: block; width: 100%; }
 .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
 .ctl:last-child { border-bottom: 0; }
 /* tablet: the controls sit in one card under the child and the monitor */
 @media (min-width: 861px) and (max-width: 1239px) {
-  .tray { display: flex; flex-wrap: wrap; gap: 0 32px; background: var(--sheet); border: 1px solid var(--line); border-radius: 20px; padding: 2px 18px; }
+  .tray { display: flex; flex-wrap: wrap; gap: 0 32px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 2px 18px; }
   .tray .ctl { border-bottom: 0; padding: 12px 0; }
 }
-.ctl-k { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--ink-2); }
-.pick { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.ctl-k { flex-basis: 100%; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.pick { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
 .pick[hidden] { display: none; }
-.pick select { border: 1px solid var(--line-2); background: var(--sheet); border-radius: 8px; padding: 5px 8px; font-weight: 700; font-size: 14px; color: var(--ink); max-width: 230px; }
-.vol { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
-.vol input { width: 96px; accent-color: var(--sys); }
+.pick { max-width: 100%; }
+.pick select { min-width: 0; border: 1px solid var(--line-2); background: var(--sheet); border-radius: var(--r-s); padding: 5px 8px; font-weight: 600; font-size: 0.875rem; color: var(--ink); max-width: 230px; }
+.ctl-note { flex-basis: 100%; margin: 0; font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
+.vol { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.vol input { width: 120px; height: 44px; margin: 0; accent-color: var(--sys); }
 
 /* the monitor */
-.device { background: var(--monitor); border-radius: 20px; padding: 12px; color: var(--monitor-ink); min-width: 0; box-shadow: inset 0 0 0 1px var(--monitor-line); }
+.device { background: var(--monitor); border-radius: var(--r-l); padding: 12px; color: var(--monitor-ink); min-width: 0; box-shadow: inset 0 0 0 1px var(--monitor-line); }
 .device-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
 .dh-views { display: contents; }
 .dh-tools { display: inline-flex; gap: 6px; margin-left: auto; }
-.monitor { position: relative; display: grid; justify-items: center; border-radius: 12px; overflow: hidden; background: radial-gradient(90% 70% at 50% 42%, #101B2D, #070C15 72%); }
+.monitor { position: relative; display: grid; justify-items: center; border-radius: var(--r-m); overflow: hidden; background: radial-gradient(90% 70% at 50% 42%, #101B2D, #070C15 72%); }
 /* the cross-section keeps to the window height too */
 #insideCanvas { display: block; width: min(100%, max(300px, calc((var(--vh) - 270px) * 0.923))); height: auto; aspect-ratio: 600 / 650; }
 .veil { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(90% 70% at 50% 42%, #101B2D, #070C15 72%); }
 .veil p { display: grid; gap: 4px; text-align: center; margin: 0; padding: 16px; }
-.veil strong { font-family: var(--font-display); font-weight: 700; font-size: 22px; }
-.veil span { color: var(--monitor-dim); font-size: 14px; }
+.veil strong { font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; }
+.veil span { color: var(--monitor-dim); font-size: 0.875rem; }
 /* as on a bedside monitor: the traces run left to right, the numbers sit at their right-hand end */
 .strip-wrap { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
-#strip { display: block; width: 100%; height: 112px; border-radius: 10px; }
+#strip { display: block; width: 100%; height: 112px; border-radius: var(--r-s); }
 .rates { margin: 0; padding-right: 6px; display: grid; gap: 14px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .ro { display: grid; justify-items: end; gap: 4px; line-height: 1; }
-.ro i { font-style: normal; font-size: 11px; color: var(--monitor-dim); }
-.ro b { font-weight: 600; font-size: 28px; }
+.ro i { font-style: normal; font-size: 0.75rem; color: var(--monitor-dim); }
+.ro b { font-weight: 600; font-size: 1.75rem; }
 .ro.hr b { color: var(--phosphor); } .ro.rr b { color: var(--amber); }
-.strip-legend { grid-column: 1 / -1; display: flex; gap: 6px 16px; flex-wrap: wrap; margin: 0 4px 2px; font-family: var(--font-mono); font-size: 11px; color: var(--monitor-dim); }
+.strip-legend { grid-column: 1 / -1; display: flex; gap: 6px 16px; flex-wrap: wrap; margin: 0 4px 2px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--monitor-dim); }
 .lg::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 .lg.ecg::before { background: var(--phosphor); } .lg.hs::before { background: #FFFFFF; } .lg.snd::before { background: #E8B25A; } .lg.insp::before { background: rgba(110,160,255,0.45); height: 9px; }
 
 /* ---------- the case sheet: four ruled sections, not four cards ---------- */
-.sheet { margin-top: 20px; background: var(--sheet); border: 1px solid var(--line); border-radius: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; }
+.sheet { margin-top: 20px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; }
 .sheet[hidden] { display: none; }
 .note { padding: 18px 20px; min-width: 0; border-left: 1px solid var(--line); }
 .note:first-child { border-left: 0; }
-.note h3 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--sys); }
-.note p, .note ul { margin: 0; font-size: 15px; line-height: 1.6; }
+.note h3 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; color: var(--sys); }
+.note p, .note ul { margin: 0; font-size: 1rem; line-height: 1.6; }
 .note ul { padding-left: 18px; }
 .note li + li { margin-top: 6px; }
 .note-hear { background: color-mix(in srgb, var(--sys-soft) 45%, transparent); }
@@ -340,24 +364,24 @@ body[data-mode="quiz"] .board { display: none; }
 }
 
 /* ---------- quiz ---------- */
-.quiz { margin-top: 20px; background: var(--sheet); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
+.quiz { margin-top: 20px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 16px 18px; }
 .quiz-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.score { margin: 0 0 0 auto; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.score { margin: 0 0 0 auto; font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .score span { color: var(--ink); font-weight: 700; }
 .quiz-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 14px; }
-.quiz h3 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--ink); }
-.opt-note { margin-left: 6px; font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--ink-2); }
-.viva-box { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.quiz h3 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; color: var(--ink); }
+.opt-note { margin-left: 6px; font-family: var(--font-body); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+.viva-box { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 14px; }
 .viva { display: grid; gap: 9px; }
-.vfield { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.vf-h { font-size: 13px; font-weight: 700; color: var(--ink-2); min-width: 108px; }
-.vopt { border: 1px solid var(--line-2); background: var(--sheet-2); border-radius: 8px; padding: 4px 9px; font-weight: 700; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.vfield { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vf-h { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); min-width: 108px; }
+.vopt { border: 1px solid transparent; background: var(--ground); border-radius: var(--r-s); padding: 4px 9px; font-weight: 600; font-size: 0.875rem; color: var(--ink); cursor: pointer; }
 .vopt[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .vopt:disabled { cursor: default; }
 .vopt.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 .vopt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
-.opt { text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--sheet-2); font-weight: 700; font-size: 15px; cursor: pointer; }
+.opt { text-align: left; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line-2); background: var(--sheet); font-weight: 600; font-size: 1rem; min-height: 48px; cursor: pointer; }
 .opt:hover:not(:disabled) { border-color: var(--ink-2); }
 .opt:disabled { cursor: default; }
 .opt.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
@@ -365,14 +389,15 @@ body[data-mode="quiz"] .board { display: none; }
 .feedback { margin-top: 16px; display: grid; gap: 12px; justify-items: start; }
 .feedback > * { width: 100%; }
 .feedback .btn { width: auto; }
-.verdict { padding: 12px 14px; border-radius: 12px; font-size: 16px; }
+.verdict:focus { outline: none; }
+.verdict { padding: 12px 14px; border-radius: var(--r-m); font-size: 1rem; }
 .verdict.ok { background: var(--ok-soft); } .verdict.no { background: var(--bad-soft); }
-.tips { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-.tips h3 { font-size: 15px; margin-bottom: 6px; }
+.tips { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 14px; }
+.tips h3 { font-size: 1rem; margin-bottom: 6px; }
 .tips ul { margin: 0; padding-left: 18px; } .tips p { margin: 0; }
 .viva-res li.ok b { color: var(--ok); } .viva-res li.no b { color: var(--bad); }
 .feedback .sheet { margin-top: 0; }
-.feedback .note h3 { font-size: 17px; margin-bottom: 8px; color: var(--sys); }
+.feedback .note h3 { font-size: 1.125rem; margin-bottom: 8px; color: var(--sys); }
 
 /* ---------- footer ---------- */
 .pm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 8px 2px 0; }
@@ -383,29 +408,30 @@ body[data-mode="quiz"] .board { display: none; }
 .pm-row svg { width: 24px; height: 24px; flex: none; }
 .pm-row .cr { margin-left: auto; }
 @media (max-width: 860px) { .pm-row .cr { margin-left: 0; } }
-.foot { margin-top: 28px; color: var(--ink-2); font-size: 14px; }
-.disclaimer { background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--bad); border-radius: 14px; padding: 16px 18px; }
-.disclaimer h2 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--bad); }
+.foot { margin-top: 28px; color: var(--ink-2); font-size: 0.875rem; }
+.disclaimer { border-top: 1px solid var(--line-2); padding: 18px 2px 0; }
+.disclaimer h2 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; color: var(--ink); }
 .disc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
-.disc-grid p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 60ch; }
+.disc-grid p { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--ink-2); max-width: 60ch; }
 .disc-grid strong { color: var(--ink); }
-.disc-listen { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
-.credit-foot { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: baseline; margin: 14px 2px 0; }
-.credit-foot span:first-child { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--ink); }
-.ver { font-size: 13px; }
-.toast { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--sheet); padding: 10px 14px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); }
+.ver { font-size: 0.875rem; }
+.toast { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--sheet); padding: 10px 14px; border-radius: var(--r-s); font-size: 0.875rem; max-width: calc(100% - 32px); }
+
+@media (max-width: 380px) { .sub { display: none; } }
 
 /* ---------- small screens ---------- */
 @media (max-width: 640px) {
-  .top { grid-template-columns: 1fr auto; gap: 6px 12px; }
-  .credit { grid-column: 1 / -1; justify-self: start; margin-top: -2px; }
+  .top { justify-content: space-between; gap: 6px 12px; }
+  .credit { flex-basis: 100%; margin: -2px 0 0; }
   .logo { width: 28px; height: 28px; }
-  .name { font-size: 22px; }
-  .sub { font-size: 12px; }
+  .name { font-size: 1.375rem; }
+  .sub { font-size: 0.75rem; }
+  .brand { min-width: 0; }
   .seg.mode button { padding: 6px 13px; }
   /* three equal folder tabs; the selected one takes its system's colour */
-  .board-tabs { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding-left: 0; }
-  .board-tabs button { justify-content: center; gap: 6px; padding: 8px 4px 7px; font-size: 14.5px; }
+  .board-tabs { flex: 1; gap: 3px; padding-left: 0; }
+  .board-tabs button { flex: 1 0 auto; }
+  .board-tabs button { justify-content: center; gap: 6px; padding: 8px 4px 7px; font-size: 0.875rem; }
   .board-tabs .count, .board-tabs .dot { display: none; }
   .board-tabs [data-board="heart"][aria-selected="true"] { color: var(--accent); }
   .board-tabs [data-board="lungs"][aria-selected="true"] { color: var(--lung); }
@@ -413,7 +439,7 @@ body[data-mode="quiz"] .board { display: none; }
   .fold { padding: 8px 10px 11px; }
   .fold-t { display: none; }
   .pc-l { display: none; } .pc-s { display: inline; }
-  .pchip { padding: 5px 10px; font-size: 14px; }
+  .pchip { padding: 5px 10px; font-size: 0.875rem; }
   .ps-h { display: none; }
   .psubs { gap: 6px 10px; }
   .patient { padding: 10px; }
@@ -423,7 +449,7 @@ body[data-mode="quiz"] .board { display: none; }
   .strip-wrap { grid-template-columns: minmax(0, 1fr); }
   .rates { grid-row: 1; display: flex; justify-content: flex-end; gap: 18px; padding-right: 2px; }
   .ro { display: inline-flex; align-items: baseline; gap: 6px; }
-  .ro b { font-size: 20px; }
+  .ro b { font-size: 1.375rem; }
   .hearing li { grid-template-columns: minmax(0, 1fr) 72px; }
   .sr-h { min-width: 0; width: 100%; }
   .vf-h { min-width: 0; width: 100%; }
@@ -434,6 +460,7 @@ body[data-mode="quiz"] .board { display: none; }
 </style>
 </head>
 <body>
+<noscript><p class="boot-note">Stethoscape needs JavaScript to draw and play the patient.</p></noscript>
 <div class="app">
   <header class="top">
     <div class="brand">
@@ -488,7 +515,7 @@ body[data-mode="quiz"] .board { display: none; }
           <button id="tRad" class="toggle" aria-pressed="true">Radiation</button>
         </div>
       </div>
-      <div id="torsoWrap" class="torso-wrap" tabindex="0" aria-label="The child's body. Use arrow keys to move the stethoscope, Escape to lift it.">
+      <div id="torsoWrap" class="torso-wrap" tabindex="0" role="application" aria-label="The child's body. Use arrow keys to move the stethoscope, Escape to lift it.">
         <div id="tapHint" class="tap-hint"><strong>Tap the chest to listen</strong><span>Drag to slide the stethoscope. Headphones on.</span></div>
         <div id="breathPill" class="breath-pill" aria-live="off"><span id="breathTxt">Breathing in</span><span class="breath-track"><i id="breathBar"></i></span></div>
         <button id="pip" class="pip" hidden data-corner="bl" aria-label="Inside view. Tap to enlarge, drag to move."><canvas id="pipCanvas"></canvas><span id="pipCap" class="pip-cap">Heart</span><svg class="pip-ico" viewBox="0 0 16 16" aria-hidden="true"><path class="grow" d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/><path class="shrink" d="M13 7H9V3M9 7l4.5-4.5M3 9h4v4M7 9l-4.5 4.5"/></svg></button>
@@ -502,7 +529,8 @@ body[data-mode="quiz"] .board { display: none; }
           <p class="spot"><span class="spot-k">Listening at</span><span id="spotName" class="spot-name">Stethoscope off the chest</span><span id="spotDesc" class="spot-desc">Tap or drag anywhere on the body.</span></p>
           <button id="soundBtn" class="btn primary" aria-pressed="false">Start sound</button>
         </div>
-        <ul id="hearing" class="hearing" aria-live="polite"></ul>
+        <ul id="hearing" class="hearing"></ul>
+        <p id="heardLive" class="vh" aria-live="polite"></p>
       </div>
       <div class="ctl">
         <span class="ctl-k">Examine</span>
@@ -539,6 +567,7 @@ body[data-mode="quiz"] .board { display: none; }
         <label class="vol"><span>Volume</span><input id="vol" type="range" min="0" max="100" step="1" value="75"></label>
         <button id="liftBtn" class="btn">Lift stethoscope</button>
         <button id="checkBtn" class="link" title="Plays a deep, a middle and a high tone">Sound check</button>
+        <p class="ctl-note">Use headphones: phone speakers can't play the low notes. No sound on an iPhone? Turn off silent mode.</p>
       </div>
     </section>
 
@@ -562,11 +591,11 @@ body[data-mode="quiz"] .board { display: none; }
         </span>
       </div>
       <div class="monitor">
-        <canvas id="insideCanvas" aria-label="Animated cross-section"></canvas>
+        <canvas id="insideCanvas" role="img" aria-label="Animated cross-section"></canvas>
         <div id="veil" class="veil" hidden><p><strong>Inside view hidden</strong><span>It opens once you answer.</span></p></div>
       </div>
       <div class="strip-wrap">
-        <canvas id="strip" aria-label="ECG and sound trace"></canvas>
+        <canvas id="strip" role="img" aria-label="ECG and sound trace"></canvas>
         <p id="rates" class="rates" aria-label="Heart and breathing rates"></p>
         <p class="strip-legend"><span class="lg ecg">ECG</span><span class="lg hs">Heart sounds</span><span class="lg snd">Murmur and breath sounds</span><span class="lg insp">Inspiration</span></p>
       </div>
@@ -603,10 +632,8 @@ body[data-mode="quiz"] .board { display: none; }
         <p><strong>Not a substitute for bedside training.</strong> Learn and confirm findings by examining patients under a qualified clinician's supervision, with investigations such as echocardiography or chest imaging where indicated.</p>
         <p><strong>No warranty.</strong> Provided free and as is, without warranty of any kind. It collects no personal or patient data; quiz scores stay in this browser.</p>
       </div>
-      <p class="disc-listen">Listen with headphones at a comfortable volume: phone speakers can't play the low notes. On an iPhone with no sound, turn off silent mode.</p>
     </section>
-    <p class="credit-foot"><span>Imagined by Dr Vignesh N</span><span class="ver">Stethoscape v0.7.1, free to use</span></p>
-    <div class="pm-row"><a class="pmark" href="https://pediaos.com/" target="_blank" rel="noopener"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0e3b4f"/><path d="M50 78C24 60 16 47 16 36c0-10 8-17 17-17 8 0 13 5 17 11 4-6 9-11 17-11 9 0 17 7 17 17 0 11-8 24-34 42z" fill="#ff7a59"/><polyline points="22,46 38,46 44,34 52,60 58,42 62,46 78,46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A <b>PediaOS</b> product</span></a><a href="mailto:contact@pediaos.com">Contact</a><a href="privacy.html">Privacy</a><span class="cr">© 2026 PediaOS (Dr Vignesh N)</span></div>
+        <div class="pm-row"><a class="pmark" href="https://pediaos.com/" target="_blank" rel="noopener"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0e3b4f"/><path d="M50 78C24 60 16 47 16 36c0-10 8-17 17-17 8 0 13 5 17 11 4-6 9-11 17-11 9 0 17 7 17 17 0 11-8 24-34 42z" fill="#ff7a59"/><polyline points="22,46 38,46 44,34 52,60 58,42 62,46 78,46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A <b>PediaOS</b> product</span></a><a href="mailto:contact@pediaos.com">Contact</a><a href="privacy.html">Privacy</a><span class="cr">Imagined by Dr Vignesh N · © 2026 PediaOS</span><span class="ver">Stethoscape v0.7.1, free to use</span></div>
   </footer>
   <div id="toast" class="toast" role="status" hidden></div>
 </div>
@@ -1040,7 +1067,7 @@ function torsoSVG() {
   const ribY = [143, 172, 202, 232, 258];
   let ribs = '';
   ribY.forEach(y => { ribs += pair(`M186 ${y}C160 ${y + 1} 128 ${y + 8} 100 ${y + 18}`, 'lm rib'); });
-  const ics = [[158, '2'], [187, '3'], [217, '4'], [245, '5']].map(([y, n]) => `<text class="lmt" x="229" y="${y + 3}">${n}</text>`).join('');
+  const ics = [[158, '2'], [187, '3'], [217, '4'], [245, '5']].map(([y, n]) => `<text class="lmt ics" x="229" y="${y + 3}">${n}</text>`).join('');
   const marks = SITES.filter(s => s.mark).map(s => `<g class="site" data-site="${s.id}"><title>${s.name}</title><circle cx="${s.x}" cy="${s.y}" r="6.6"/><text x="${s.x}" y="${s.y + 2.9}">${s.mark}</text></g>`).join('');
   // where murmurs radiate to: carotids, axillae (front) and the left interscapular area (back)
   const rs = (x, y, r, t, tx, ty, anchor) => `<g class="rsite"><circle cx="${x}" cy="${y}" r="${r}"/>${t ? `<text x="${tx}" y="${ty}" text-anchor="${anchor}">${t}</text>` : ''}</g>`;
@@ -1055,7 +1082,7 @@ function torsoSVG() {
     ${ribs}
     ${pair('M200 262C180 280 140 312 112 338', 'lm costal')}
     ${pair('M140 116L140 300', 'lm mcl')}
-    <text class="lmt" x="140" y="111" text-anchor="middle">MCL</text><text class="lmt" x="260" y="111" text-anchor="middle">MCL</text>
+    <text class="lmt" x="140" y="128" text-anchor="middle">MCL</text><text class="lmt" x="260" y="128" text-anchor="middle">MCL</text>
     <path class="lm heart" d="M187 160C182 200 182 240 186 258C210 266 240 258 266 240C258 214 244 188 226 162C214 152 198 154 187 160Z"/>
     ${pair('M196 202C160 205 120 208 92 214', 'lm fissure')}
     ${pair('M92 238Q120 270 158 300', 'lm fissure')}
@@ -5125,7 +5152,29 @@ function renderHearing(g) {
   if (!g) { ul.innerHTML = ''; return; }
   let html = hearingAt(App.cs, g, { hold: App.tl.hold, HR: App.tl.HR }).map(it => `<li class="k-${it.kind}"><span class="lbl">${it.label}</span><span class="bar"><i style="width:${Math.round(it.v * 100)}%"></i></span></li>`).join('');
   if (App.tool === 'voice' && App.pos) html = `<li class="k-voice"><span class="lbl">Vocal resonance: <b>${vrAt(App.cs, App.pos.view, App.pos.x, App.pos.y).label}</b></span></li>` + html;
-  ul.innerHTML = html;
+  paintHearing(ul, html);
+}
+// keep the rows that stay, so the level bars glide as the stethoscope moves; tell screen readers once it settles
+function paintHearing(ul, html) {
+  const t = document.createElement('ul'); t.innerHTML = html;
+  const key = u => [...u.children].map(li => li.querySelector('.lbl') ? li.querySelector('.lbl').innerHTML : li.innerHTML).join('|');
+  if (ul.children.length && key(ul) === key(t)) {
+    const now = ul.querySelectorAll('.bar i'), next = t.querySelectorAll('.bar i');
+    now.forEach((b, i) => { b.style.width = next[i].style.width; });
+  } else ul.innerHTML = html;
+  clearTimeout(paintHearing.h);
+  paintHearing.h = setTimeout(() => { $('#heardLive').textContent = App.pos ? $('#spotName').textContent + ': ' + [...ul.querySelectorAll('.lbl')].map(l => l.textContent).join(', ') : ''; }, 700);
+}
+// labels on the body are sized in screen pixels: undo the drawing's scale
+function fitLabels() {
+  const s = $('#torso'), m = s.getScreenCTM(); if (!m || !m.a) return;
+  const k = Math.min(1.7, Math.max(0.8, 1 / m.a));
+  s.style.setProperty('--k', k.toFixed(3));
+  s.querySelectorAll('.site').forEach(g => {
+    const c = g.querySelector('circle'), t = g.querySelector('text');
+    if (g.dataset.site === 'P') s.querySelectorAll('.ics').forEach(n => n.setAttribute('x', (220 + 8.2 * k).toFixed(1)));
+    c.setAttribute('r', (8.2 * k).toFixed(1)); t.setAttribute('y', (+c.getAttribute('cy') + 3.9 * k).toFixed(1));
+  });
 }
 
 function renderCaseText() {
@@ -5270,7 +5319,10 @@ function buildPicker() {
   $$('.pchip').forEach(b => b.addEventListener('click', () => {
     App.exploreId = b.dataset.case; store.set('case', App.exploreId);
     // the stethoscope stays where it is, so two cases can be compared at the same spot
-    if (App.mode !== 'explore') setMode('explore'); else loadCase(CASE_BY_ID[App.exploreId]);
+    // drawing a case's sound takes a moment on a slow phone: show the choice first, then do the work
+    $$('.pchip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('.console').setAttribute('aria-busy', 'true');
+    requestAnimationFrame(() => setTimeout(() => { loadCase(CASE_BY_ID[App.exploreId]); $('.console').removeAttribute('aria-busy'); }));
   }));
 }
 function setBoard(sys) {
@@ -5492,6 +5544,7 @@ function answer(id) {
   const tipHTML = tips.length ? `<div class="tips"><h3>Technique</h3>${listHTML([...new Set(tips)])}</div>` : '<div class="tips good"><h3>Technique</h3><p>You listened at all the key spots for this case.</p></div>';
   $('#feedback').innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}"><strong>${ok ? 'Correct.' : 'Not quite.'}</strong> This is <b>${cs.full || cs.name}</b>.</div>${vivaHTML}${tipHTML}<div class="sheet">${notesHTML(cs)}</div><button class="btn primary" id="nextBtn">Next patient</button>`;
   $('#feedback').hidden = false;
+  const v = $('#feedback .verdict'); v.tabIndex = -1; v.focus({ preventScroll: true });
   $('#nextBtn').addEventListener('click', () => { newQuizCase(); $('#quiz').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   setVeil(false);
   renderPic();
@@ -5499,7 +5552,9 @@ function answer(id) {
   $('#caseName').textContent = cs.name; $('#caseTag').textContent = cs.full || cs.tag;
   $('#score').textContent = `${q.score} / ${q.total}`;
   renderPicker();
+  v.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
 }
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- events ----------
 function svgPoint(svg, e) {
@@ -5649,8 +5704,8 @@ function boot() {
   strip = new Strip($('#strip'));
   echo = new EchoView($('#insideCanvas')); xray = new XrayView($('#insideCanvas')); usv = new UsView($('#insideCanvas'));
   const views = [heart, lungs, abdomen, echo, xray, usv];
-  const ro = new ResizeObserver(() => { for (const v of views) v.resize(); strip.resize(); });
-  ro.observe($('#insideCanvas')); ro.observe($('#strip'));
+  const ro = new ResizeObserver(() => { for (const v of views) v.resize(); strip.resize(); fitLabels(); });
+  ro.observe($('#torso')); ro.observe($('#insideCanvas')); ro.observe($('#strip'));
   for (const v of views) v.resize(); strip.resize();
   // which panes are on screen (for the phone mini monitor)
   const mq = window.matchMedia('(max-width: 860px)'); App.narrow = mq.matches;
@@ -5669,6 +5724,7 @@ function boot() {
   loadCase(CASE_BY_ID[App.exploreId]);
   updateSoundBtn();
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+  document.documentElement.classList.remove('boot'); fitLabels();
   requestAnimationFrame(frame);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
