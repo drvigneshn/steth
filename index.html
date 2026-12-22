@@ -182,13 +182,13 @@ body[data-mode="quiz"] .board { display: none; }
    tablet:  child beside the monitor, the stethoscope controls in a row underneath
    phone:   one column, with what you hear pinned above the child */
 .console { display: grid; gap: 14px 18px; margin-top: 14px; align-items: start;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "case device" "patient device" "tray tray"; }
-.patient { grid-area: patient; } .tray { grid-area: tray; } .device { grid-area: device; }
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; grid-template-areas: "case device" "patient device" "tray tray"; }
+.patient { grid-area: patient; } .tray { grid-area: tray; } .side { grid-area: device; min-width: 0; display: grid; gap: 14px; align-content: start; }
 @media (min-width: 1240px) {
-  .console { grid-template-columns: minmax(0, 1fr) minmax(270px, 0.62fr) minmax(0, 1.15fr); grid-template-areas: "case case device" "patient tray device"; }
+  .console { grid-template-columns: minmax(0, 1fr) minmax(270px, 0.62fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; grid-template-areas: "case case device" "patient tray device"; }
 }
 @media (max-width: 699px) {
-  .console { grid-template-columns: minmax(0, 1fr); grid-template-areas: "case" "patient" "tray" "device"; }
+  .console { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "case" "patient" "tray" "device"; }
 }
 
 .console { transition: opacity .15s; }
@@ -267,7 +267,7 @@ body[data-mode="quiz"] .board { display: none; }
 .spot-btn[aria-pressed="true"] { border-style: solid; border-color: var(--sys); background: var(--sys-soft); color: var(--sys); }
 .spot-btn.done { border-color: var(--ok); }
 .spot-btn.done::after { content: " \2713"; color: var(--ok); }
-.sr-note { font-size: 0.875rem; color: var(--ink-2); }
+.sr-note { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
 
 /* the stethoscope in your hand: what you hear, then what you can change */
 /* one object: what you hear on top, what you can change below it */
@@ -298,12 +298,12 @@ body[data-mode="quiz"] .board { display: none; }
 .hearing li.k-perc b, .hearing li.k-voice b { color: var(--ink); }
 /* below the wide layout the readout moves above the child, compact and fixed in height
    (so the body never jumps under a finger) and pinned to the top of the screen while scrolling */
-.patient .readout { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; height: 7rem; overflow: hidden; align-content: start; margin-bottom: 8px; padding: 8px 10px 8px 12px; gap: 5px; border-radius: var(--r-m); background: var(--ground); }
+.patient .readout { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; min-height: 7rem; align-content: start; margin-bottom: 8px; padding: 8px 10px 8px 12px; gap: 5px; border-radius: var(--r-m); background: var(--ground); }
 .patient .ro-head { align-items: flex-start; }
 .patient .patient .spot-name { font-size: 1.125rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .patient .spot-desc { font-size: 0.875rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; line-height: 1.3; min-height: 0; }
 .patient .ro-head .btn { padding: 7px 13px; font-size: 0.875rem; }
-.patient .hearing { display: flex; flex-wrap: wrap; gap: 2px 14px; max-height: 2.9em; overflow: hidden; }
+.patient .hearing { display: flex; flex-wrap: wrap; gap: 2px 14px; height: 2.9em; overflow: hidden; }
 .patient .hearing li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; line-height: 1.45; }
 .patient .hearing li .bar { width: 26px; height: 5px; flex: none; }
 .patient .hearing li.quiet, .patient .hearing li.k-perc, .patient .hearing li.k-voice { display: block; width: 100%; }
@@ -324,10 +324,6 @@ body[data-mode="quiz"] .board { display: none; }
 .monitor { position: relative; display: grid; justify-items: center; border-radius: var(--r-m); overflow: hidden; background: radial-gradient(90% 70% at 50% 42%, #101B2D, #070C15 72%); }
 /* the cross-section keeps to the window height too */
 #insideCanvas { display: block; width: min(100%, max(300px, calc((var(--vh) - 270px) * 0.923))); height: auto; aspect-ratio: 600 / 650; }
-.veil { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(90% 70% at 50% 42%, #101B2D, #070C15 72%); }
-.veil p { display: grid; gap: 4px; text-align: center; margin: 0; padding: 16px; }
-.veil strong { font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; }
-.veil span { color: var(--monitor-dim); font-size: 0.875rem; }
 /* as on a bedside monitor: the traces run left to right, the numbers sit at their right-hand end */
 .strip-wrap { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
 #strip { display: block; width: 100%; height: 112px; border-radius: var(--r-s); }
@@ -362,40 +358,59 @@ body[data-mode="quiz"] .board { display: none; }
 }
 
 /* ---------- quiz ---------- */
-.quiz { margin-top: 20px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 16px 18px; }
+/* while a question is open the monitor shows only the trace; the picture would give the answer away */
+body[data-quiz="open"] .device-head, body[data-quiz="open"] .monitor { display: none; }
+body[data-quiz="open"] .strip-wrap { margin-top: 0; }
+body[data-quiz="done"] .device { order: 2; }
+body[data-quiz="open"] #tHeat { display: none; }
+#review { margin-top: 20px; }
+#quizBar { margin-top: 14px; }
+#quizBar[hidden], .quiz[hidden], .feedback[hidden] { display: none; }
+.viva-box summary { position: relative; padding-right: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; cursor: pointer; list-style: none; }
+.viva-box summary::-webkit-details-marker { display: none; }
+.viva-box summary::after { content: ""; position: absolute; right: 6px; top: 50%; margin-top: -4px; width: 7px; height: 7px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: translateY(-2px) rotate(45deg); }
+.viva-box[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.viva-box[open] .viva { padding: 4px 0 8px; }
+#review .quiz-body { margin-top: 0; }
+@media (min-width: 1100px) { #review .quiz-body { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; } }
+.right::after, .wrong::after { margin-left: 6px; }
+.opt.right::after, .vopt.right[aria-pressed="true"]::after { content: "\2713"; } .wrong::after { content: "\2717"; }
+.quiz { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 16px 18px; }
 .quiz-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .score { margin: 0 0 0 auto; font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .score span { color: var(--ink); font-weight: 700; }
-.quiz-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 14px; }
-.quiz h3 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; color: var(--ink); }
-.opt-note { margin-left: 6px; font-family: var(--font-body); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
-.viva-box { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 14px; }
+.quiz-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.quiz h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; color: var(--ink); }
+.opt-note { font-family: var(--font-body); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+.viva-box { border-bottom: 1px solid var(--line); }
+.ans-box h3 { margin-bottom: 12px; }
 .viva { display: grid; gap: 9px; }
 .vfield { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .vf-h { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); min-width: 108px; }
 .vopt { border: 1px solid transparent; background: var(--ground); border-radius: var(--r-s); padding: 4px 9px; font-weight: 600; font-size: 0.875rem; color: var(--ink); cursor: pointer; }
 .vopt[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .vopt:disabled { cursor: default; }
-.vopt.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+/* solid with a tick: you picked it. Outline: expected, but you missed it */
+.vopt.right { background: none; border-color: var(--ok); color: var(--ok); }
+.vopt.right[aria-pressed="true"] { background: var(--ok); color: var(--sheet); }
 .vopt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
-.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
 .opt { text-align: left; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line-2); background: var(--sheet); font-weight: 600; font-size: 1rem; min-height: 48px; cursor: pointer; }
 .opt:hover:not(:disabled) { border-color: var(--ink-2); }
 .opt:disabled { cursor: default; }
 .opt.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 .opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
-.feedback { margin-top: 16px; display: grid; gap: 12px; justify-items: start; }
+.feedback { display: grid; gap: 12px; justify-items: start; }
 .feedback > * { width: 100%; }
 .feedback .btn { width: auto; }
 .verdict:focus { outline: none; }
-.verdict { padding: 12px 14px; border-radius: var(--r-m); font-size: 1rem; }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px; border-radius: var(--r-m); font-size: 1rem; }
+.verdict p { margin: 0; flex: 1 1 200px; }
+.verdict strong { display: block; font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; }
 .verdict.ok { background: var(--ok-soft); } .verdict.no { background: var(--bad-soft); }
-.tips { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 14px; }
+.tips { padding: 0 2px; }
 .tips h3 { font-size: 1rem; margin-bottom: 6px; }
 .tips ul { margin: 0; padding-left: 18px; } .tips p { margin: 0; }
-.viva-res li.ok b { color: var(--ok); } .viva-res li.no b { color: var(--bad); }
-.feedback .sheet { margin-top: 0; }
-.feedback .note h3 { font-size: 1.125rem; margin-bottom: 8px; color: var(--sys); }
 
 /* ---------- footer ---------- */
 .pm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 8px 2px 0; }
@@ -494,7 +509,20 @@ body[data-mode="quiz"] .board { display: none; }
     </div>
   </nav>
 
-  <main class="console">
+  <div id="quizBar" class="quiz-head" hidden>
+    <div class="seg small" role="group" aria-label="Question pool">
+      <button data-pool="heart" aria-pressed="true">Heart</button>
+      <button data-pool="lungs" aria-pressed="false">Lungs</button>
+      <button data-pool="abdomen" aria-pressed="false">Abdomen</button>
+      <button data-pool="all" aria-pressed="false">All</button>
+    </div>
+    <button id="dailyBtn" class="toggle">Case of the day</button>
+    <p class="score">Score <span id="score">0 / 0</span></p>
+    <button id="skipBtn" class="btn">New patient</button>
+  </div>
+
+  <main>
+  <div class="console">
     <section class="casebar" aria-live="polite">
       <h1 class="case-title"><span id="caseName" class="case-name">Small VSD</span></h1>
       <button id="casesBtn" class="btn" aria-controls="boardPanels" aria-expanded="false">All cases</button>
@@ -565,6 +593,7 @@ body[data-mode="quiz"] .board { display: none; }
       </div>
     </section>
 
+    <div class="side">
     <section class="device" aria-labelledby="insideTitle">
       <div class="device-head">
         <h2 id="insideTitle" class="vh">Inside the heart</h2>
@@ -586,7 +615,6 @@ body[data-mode="quiz"] .board { display: none; }
       </div>
       <div class="monitor">
         <canvas id="insideCanvas" role="img" aria-label="Animated cross-section"></canvas>
-        <div id="veil" class="veil" hidden><p><strong>Inside view hidden</strong><span>It opens once you answer.</span></p></div>
       </div>
       <div class="strip-wrap">
         <canvas id="strip" role="img" aria-label="ECG and sound trace"></canvas>
@@ -594,28 +622,20 @@ body[data-mode="quiz"] .board { display: none; }
         <p class="strip-legend"><span class="lg ecg">ECG</span><span class="lg hs">Heart sounds</span><span class="lg snd">Murmur and breath sounds</span><span class="lg insp">Inspiration</span></p>
       </div>
     </section>
-  </main>
+      <section id="quiz" class="quiz" hidden aria-label="Quiz">
+        <div id="feedback" class="feedback" hidden></div>
+        <div id="quizBody" class="quiz-body">
+          <details id="vivaBox" class="viva-box"><summary><h3>Describe what you hear</h3> <span class="opt-note">Optional viva</span></summary><div id="viva" class="viva"></div></details>
+          <div class="ans-box"><h3>What's the diagnosis?</h3><div id="options" class="options"></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section id="review" class="quiz" hidden aria-label="Your answers, marked"></section>
 
   <section id="notes" class="sheet" aria-label="Teaching notes"></section>
-
-  <section id="quiz" class="quiz" hidden aria-label="Quiz">
-    <div class="quiz-head">
-      <div class="seg small" role="group" aria-label="Question pool">
-        <button data-pool="heart" aria-pressed="true">Heart</button>
-        <button data-pool="lungs" aria-pressed="false">Lungs</button>
-        <button data-pool="abdomen" aria-pressed="false">Abdomen</button>
-        <button data-pool="all" aria-pressed="false">All</button>
-      </div>
-      <button id="dailyBtn" class="toggle">Case of the day</button>
-      <p class="score">Score <span id="score">0 / 0</span></p>
-      <button id="skipBtn" class="btn">New patient</button>
-    </div>
-    <div class="quiz-body">
-      <div class="viva-box"><h3>Describe what you hear <span class="opt-note">Optional. Scored like a viva.</span></h3><div id="viva" class="viva"></div></div>
-      <div class="ans-box"><h3>What's the diagnosis?</h3><div id="options" class="options"></div></div>
-    </div>
-    <div id="feedback" class="feedback" hidden></div>
-  </section>
+  </main>
 
   <footer class="foot">
     <section class="disclaimer" aria-labelledby="discH">
@@ -5133,8 +5153,10 @@ function percussHere(view, x, y) {
   renderHearing(null);
 }
 
+// a question is open: nothing on screen may give the answer away
+const blind = () => App.mode === 'quiz' && !App.quiz.answered;
 function renderHearing(g) {
-  const ul = $('#hearing'), quiz = App.mode === 'quiz';
+  const ul = $('#hearing'), quiz = blind();
   if (App.tool === 'percuss') {
     const p = App.lastPerc;
     ul.innerHTML = !p ? ''
@@ -5191,7 +5213,7 @@ function notesHTML(cs) {
 }
 function renderNotes() {
   const n = $('#notes');
-  if (App.mode === 'quiz') { n.hidden = true; return; }
+  if (App.mode === 'quiz' && !App.quiz.answered) { n.hidden = true; return; }
   n.hidden = false; n.innerHTML = notesHTML(App.cs);
 }
 
@@ -5215,7 +5237,7 @@ function setInside(v) {
 const HEAT_RGB = { heart: [214, 38, 76], lungs: [14, 168, 160], abdomen: [196, 128, 30] };
 function updateHeat() {
   const img = $('#heat');
-  if (!App.heatOn || App.mode === 'quiz') { img.setAttribute('opacity', '0'); return; }
+  if (!App.heatOn || blind()) { img.setAttribute('opacity', '0'); return; }
   if (!App.heat) App.heat = makeHeat(App.cs);
   if (!App.heatCache[App.view]) App.heatCache[App.view] = heatImage(App.view, App.heat.fn, HEAT_RGB[App.cs.system], App.heat.silentFn);
   img.setAttribute('href', App.heatCache[App.view]); img.setAttribute('opacity', '1');
@@ -5226,9 +5248,9 @@ function updateSoundBtn() {
   b.textContent = !Sound.started ? 'Start sound' : on ? 'Mute' : 'Unmute';
   b.setAttribute('aria-pressed', String(on));
 }
-// the inside view stays blank (not just covered) until a quiz answer is given
+// the inside view is neither shown nor drawn until a quiz answer is given
 function setVeil(on) {
-  App.veiled = on; $('#veil').hidden = !on;
+  App.veiled = on; document.body.dataset.quiz = on ? 'open' : 'done';
   if (on) { const cv = $('#insideCanvas'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); }
 }
 function setPaused(p) {
@@ -5464,9 +5486,9 @@ function setMode(m) {
   App.mode = m;
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   document.body.dataset.mode = m;
-  $('#quiz').hidden = m !== 'quiz';
+  $('#quiz').hidden = $('#quizBar').hidden = m !== 'quiz';
   setVeil(m === 'quiz');
-  $('#tHeat').disabled = m === 'quiz';
+  if (m !== 'quiz') { $('#review').hidden = true; delete document.body.dataset.quiz; }
   setPos(null);
   if (m === 'quiz') newQuizCase();
   else loadCase(CASE_BY_ID[App.exploreId]);
@@ -5489,7 +5511,7 @@ function newQuizCase(daily) {
 function renderQuiz() {
   const q = App.quiz, cs = App.cs;
   $$('[data-pool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pool === q.pool)));
-  $('#score').textContent = `${q.score} / ${q.total}`;
+  $('#score').textContent = `${q.score} / ${q.total}`; $('.score').hidden = !q.total;
   const opts = [cs.id, ...cs.distractors].map(id => CASE_BY_ID[id]).filter(Boolean);
   for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
   $('#options').innerHTML = opts.map(o => `<button class="opt" data-ans="${o.id}">${o.name}</button>`).join('');
@@ -5502,6 +5524,8 @@ function renderQuiz() {
     fd.querySelectorAll('.vopt').forEach(x => x.setAttribute('aria-pressed', String(on && x === b)));
   })));
   $('#feedback').hidden = true; $('#feedback').innerHTML = '';
+  $('#quiz').append($('#quizBody')); $('#review').hidden = true;
+  $('#vivaBox').open = store.get('viva', !compact()); $('#vivaBox .opt-note').textContent = 'Optional viva';
   renderCoverage();
 }
 function renderCoverage() {
@@ -5520,7 +5544,7 @@ function scoreViva(cs) {
     const ok = [].concat(exp), pick = q.viva[f.k], name = v => (f.o.find(o => o[0] === v) || [v, v])[1];
     rows.push({ f, pick, ok, right: pick != null && ok.includes(pick), expected: ok.map(name).join(' or '), said: pick != null ? name(pick) : null });
     const fd = $(`#viva .vfield[data-k="${f.k}"]`);
-    if (fd) fd.querySelectorAll('.vopt').forEach(b => { b.disabled = true; if (ok.includes(b.dataset.v)) b.classList.add('right'); else if (b.dataset.v === pick) b.classList.add('wrong'); });
+    if (fd) fd.querySelectorAll('.vopt').forEach(b => { b.disabled = true; if (ok.includes(b.dataset.v)) { b.classList.add('right'); if (b.dataset.v !== pick) b.insertAdjacentHTML('beforeend', '<span class="vh"> (expected)</span>'); } else if (b.dataset.v === pick) b.classList.add('wrong'); });
   }
   return rows;
 }
@@ -5531,22 +5555,25 @@ function answer(id) {
   const st = App.stats[cs.id] || { a: 0, c: 0 }; st.a++; if (ok) st.c++; App.stats[cs.id] = st; store.set('stats', App.stats);
   $$('#options .opt').forEach(b => { b.disabled = true; if (b.dataset.ans === cs.id) b.classList.add('right'); else if (b.dataset.ans === id) b.classList.add('wrong'); });
   const rows = scoreViva(cs), tried = rows.filter(r => r.pick != null);
-  const vivaHTML = !tried.length ? '' : `<div class="tips viva-res"><h3>Your description: ${rows.filter(r => r.right).length} of ${rows.length} right</h3><ul>${rows.map(r => `<li class="${r.right ? 'ok' : 'no'}"><b>${r.f.h}:</b> ${r.right ? r.said : `${r.expected}${r.said ? ` (you said ${r.said})` : ' (not answered)'}`}</li>`).join('')}</ul></div>`;
   const tips = [];
   for (const s of cs.keySites) if (!q.visited[s]) tips.push(cs.tips[s] || `You didn't listen at the ${(SITES.find(x => x.id === s) || {}).name || s}.`);
   if (cs.needsBell && q.bell < 0.8) tips.push('Switch to the bell at the apex: low-pitched sounds are filtered out by the diaphragm.');
   if (cs.system === 'lungs' && !['IS', 'LIS', 'LUZ', 'RUZ', 'LLZ', 'RLZ', 'LB', 'RB'].some(s => q.visited[s])) tips.push('Turn the child over: most of each lower lobe is heard from the back.');
   const tipHTML = tips.length ? `<div class="tips"><h3>Technique</h3>${listHTML([...new Set(tips)])}</div>` : '<div class="tips good"><h3>Technique</h3><p>You listened at all the key spots for this case.</p></div>';
-  $('#feedback').innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}"><strong>${ok ? 'Correct.' : 'Not quite.'}</strong> This is <b>${cs.full || cs.name}</b>.</div>${vivaHTML}${tipHTML}<div class="sheet">${notesHTML(cs)}</div><button class="btn primary" id="nextBtn">Next patient</button>`;
+  $('#feedback').innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}"><p><strong>${ok ? 'Correct' : 'Not quite'}</strong>Diagnosis: ${cs.full || cs.name}.</p><button class="btn primary" id="nextBtn">Next patient</button></div>${tipHTML}`;
+  // the marked answers move out of the way, above the teaching notes
+  $('#review').append($('#quizBody')); $('#review').hidden = false;
+  $('#vivaBox').open = tried.length > 0;
+  $('#vivaBox .opt-note').textContent = tried.length ? `${rows.filter(r => r.right).length} of ${rows.length} right. Outlined: expected` : 'Outlined: expected';
   $('#feedback').hidden = false;
   const v = $('#feedback .verdict'); v.tabIndex = -1; v.focus({ preventScroll: true });
-  $('#nextBtn').addEventListener('click', () => { newQuizCase(); $('#quiz').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('#nextBtn').addEventListener('click', () => { newQuizCase(); $('.casebar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); $('#torsoWrap').focus({ preventScroll: true }); });
   setVeil(false);
   renderPic();
   document.body.dataset.sys = cs.system;
   $('#caseName').textContent = cs.name; $('#caseTag').textContent = cs.full === cs.name ? '' : (cs.full || '');
-  $('#score').textContent = `${q.score} / ${q.total}`;
-  renderPicker();
+  $('#score').textContent = `${q.score} / ${q.total}`; $('.score').hidden = false;
+  renderNotes(); renderPicker(); applyGains(); updateHeat();
   v.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
 }
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5634,6 +5661,7 @@ function wire() {
   $('#liftBtn').addEventListener('click', () => setPos(null));
   $('#vol').addEventListener('input', e => { Sound.volume = e.target.value / 100; Sound.setOutput(); });
   $$('[data-pool]').forEach(b => b.addEventListener('click', () => { App.quiz.pool = b.dataset.pool; newQuizCase(); }));
+  $('#vivaBox summary').addEventListener('click', () => { if (!App.quiz.answered) store.set('viva', !$('#vivaBox').open); });
   $('#skipBtn').addEventListener('click', () => newQuizCase());
   $('#dailyBtn').addEventListener('click', () => newQuizCase(true));
   document.addEventListener('visibilitychange', () => {
