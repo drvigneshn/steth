@@ -13,8 +13,8 @@ Paediatric auscultation simulator for teaching. Single page, plain HTML/CSS/JS, 
 Small change: patch. New feature: minor.
 
 ## Deploying
-GitHub Pages from `main`, root: https://drvigneshn.github.io/stethoscape/
-Planned domain: `stethoscape.pediaos.com` (Hostinger CNAME `stethoscape` -> `drvigneshn.github.io`).
+GitHub Pages from `main`, root: https://drvigneshn.github.io/steth/
+Planned domain: `steth.pediaos.com` (Hostinger CNAME `steth` -> `drvigneshn.github.io`).
 Add the `CNAME` file only after that DNS record exists, because github.io redirects to the domain once it is there.
 Then change the `og:url` and `og:image` addresses in `index.html`.
 
