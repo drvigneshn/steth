@@ -1,4 +1,4 @@
-const CACHE = 'stethoscape-v0.7.1';
+const CACHE = 'stethoscape-v0.8.0';
 const CORE = ['./', 'index.html', 'privacy.html', 'page.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 // Look only in this app's cache: github.io is one origin shared by several projects.
 const fromCache = r => caches.open(CACHE).then(c => c.match(r, { ignoreSearch: true }));

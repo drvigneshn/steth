@@ -5,6 +5,7 @@ Paediatric auscultation simulator for teaching. Single page, plain HTML/CSS/JS, 
 - `index.html`: the whole app, fonts included. `privacy.html` + `page.css`: privacy policy.
 - `sw.js`: offline cache. It must only touch its own `stethoscape-` caches.
 - `manifest.webmanifest`, icons, `og-image.png` (link preview).
+- `DESIGN.md`: read it before any UI change.
 
 ## Versioning: bump on every change, keep in sync
 1. `index.html` footer `Stethoscape vX.Y.Z`
