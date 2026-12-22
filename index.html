@@ -164,14 +164,18 @@ body[data-mode="quiz"] .board { display: none; }
 .casebar { grid-area: case; min-width: 0; padding: 0 2px; }
 .case-title { margin: 0; display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
 .case-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 2.6vw, 2.25rem); line-height: 1.08; letter-spacing: -0.018em; text-wrap: balance; }
-.sys-pill { font-size: 0.875rem; font-weight: 600; padding: 3px 10px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent); }
-.sys-pill[data-sys="lungs"] { background: var(--lung-soft); color: var(--lung); }
-.sys-pill[data-sys="abdomen"] { background: var(--gut-soft); color: var(--gut); }
-.sys-pill[data-sys="quiz"] { background: var(--ink); color: var(--sheet); }
 .case-line { margin: 6px 0 0; font-size: 1rem; color: var(--ink); max-width: 76ch; }
 .case-age { font-weight: 700; }
 .case-age::after { content: ","; }
 .case-tag { margin: 2px 0 0; font-size: 0.875rem; color: var(--ink-2); min-height: 1.2em; }
+
+/* narrow screens open on the child, not on the list: the list folds and this button brings it back */
+#casesBtn { display: none; }
+@media (max-width: 699px), (max-height: 480px) {
+  body[data-mode="explore"] .board.folded ~ main #casesBtn { display: block; grid-column: 2; grid-row: 1; align-self: start; }
+  .casebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .casebar p { grid-column: 1 / -1; }
+}
 
 /* ---------- the console ----------
    wide:    case + child + stethoscope on the left, the monitor down the right
@@ -183,7 +187,7 @@ body[data-mode="quiz"] .board { display: none; }
 @media (min-width: 1240px) {
   .console { grid-template-columns: minmax(0, 1fr) minmax(270px, 0.62fr) minmax(0, 1.15fr); grid-template-areas: "case case device" "patient tray device"; }
 }
-@media (max-width: 860px) {
+@media (max-width: 699px) {
   .console { grid-template-columns: minmax(0, 1fr); grid-template-areas: "case" "patient" "tray" "device"; }
 }
 
@@ -198,7 +202,7 @@ body[data-mode="quiz"] .board { display: none; }
 /* the body keeps to the window height so the whole console fits on screen once scrolled to */
 #torso { width: 100%; max-width: 440px; max-height: max(360px, min(560px, calc(var(--vh) - 320px))); aspect-ratio: 400 / 560; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; display: block; }
 @media (max-width: 1239px) { #torso { max-height: max(340px, min(560px, calc(var(--vh) - 390px))); } }
-@media (max-width: 860px) { #torso { max-height: max(320px, min(560px, calc(var(--vh) - 250px))); } }
+@media (max-width: 699px) { #torso { max-height: max(320px, min(560px, calc(var(--vh) - 250px))); } }
 #torso.percussing { cursor: pointer; }
 /* landmarks drawn on the skin use one ink in both themes; labels beside the body follow the theme */
 .lm { fill: none; stroke: #2E180C; stroke-width: 1; opacity: 0.62; }
@@ -238,7 +242,7 @@ body[data-mode="quiz"] .board { display: none; }
 .scope[data-piece="bell"] .scope-bell { fill: color-mix(in srgb, var(--ink) 35%, transparent); }
 .scope[data-piece="bell"] .scope-dia { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
 .tap-hint { position: absolute; left: 50%; top: 76%; transform: translate(-50%, -50%); display: grid; gap: 2px; text-align: center; padding: 12px 16px; border-radius: var(--r-m); background: var(--sheet); border: 1px solid var(--line); pointer-events: none; width: max-content; max-width: 86%; }
-@media (max-width: 860px) { .tap-hint { display: none; } }
+@media (max-width: 699px) { .tap-hint { display: none; } }
 .tap-hint strong { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; }
 .tap-hint span { font-size: 0.875rem; color: var(--ink-2); }
 .breath-pill { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: var(--r-pill); background: var(--sheet); border: 1px solid var(--line); color: var(--ink-2); pointer-events: none; }
@@ -305,7 +309,7 @@ body[data-mode="quiz"] .board { display: none; }
 .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
 .ctl:last-child { border-bottom: 0; }
 /* tablet: the controls sit in one card under the child and the monitor */
-@media (min-width: 861px) and (max-width: 1239px) {
+@media (min-width: 700px) and (max-width: 1239px) {
   .tray { display: flex; flex-wrap: wrap; gap: 0 32px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 2px 18px; }
   .tray .ctl { border-bottom: 0; padding: 12px 0; }
 }
@@ -407,7 +411,7 @@ body[data-mode="quiz"] .board { display: none; }
 .pm-row .pmark:hover b { text-decoration: underline; }
 .pm-row svg { width: 24px; height: 24px; flex: none; }
 .pm-row .cr { margin-left: auto; }
-@media (max-width: 860px) { .pm-row .cr { margin-left: 0; } }
+@media (max-width: 699px) { .pm-row .cr { margin-left: 0; } }
 .foot { margin-top: 28px; color: var(--ink-2); font-size: 0.875rem; }
 .disclaimer { border-top: 1px solid var(--line-2); padding: 18px 2px 0; }
 .disclaimer h2 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; color: var(--ink); }
@@ -455,7 +459,7 @@ body[data-mode="quiz"] .board { display: none; }
   .vf-h { min-width: 0; width: 100%; }
   .breath-pill { top: 6px; right: 6px; }
 }
-@media (min-width: 861px) { .pip { display: none; } }
+@media (min-width: 700px) { .pip { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .rad-path { animation: none; } .tap-ring { animation-duration: 0.01s; } }
 </style>
 </head>
@@ -498,7 +502,8 @@ body[data-mode="quiz"] .board { display: none; }
 
   <main class="console">
     <section class="casebar" aria-live="polite">
-      <h1 class="case-title"><span id="caseName" class="case-name">Small VSD</span><span id="caseSys" class="sys-pill" data-sys="heart">Heart</span></h1>
+      <h1 class="case-title"><span id="caseName" class="case-name">Small VSD</span></h1>
+      <button id="casesBtn" class="btn" aria-controls="boardPanels" aria-expanded="false">All cases</button>
       <p class="case-line"><span id="caseAge" class="case-age"></span> <span id="caseVignette"></span></p>
       <p id="caseTag" class="case-tag"></p>
     </section>
@@ -5181,9 +5186,6 @@ function renderCaseText() {
   const cs = App.cs, q = App.mode === 'quiz';
   document.body.dataset.sys = q && !App.quiz.answered ? 'quiz' : cs.system;
   $('#caseName').textContent = q ? 'Mystery patient' : cs.name;
-  const sys = $('#caseSys');
-  sys.textContent = q ? 'Quiz' : SYS_NAME[cs.system];
-  sys.dataset.sys = q ? 'quiz' : cs.system;
   $('#caseAge').textContent = cs.age;
   $('#caseVignette').textContent = cs.vignette;
   $('#caseTag').textContent = q ? '' : (cs.full || cs.tag || '');
@@ -5316,13 +5318,18 @@ function buildPicker() {
     });
   });
   $('#foldBtn').addEventListener('click', () => setFold(!App.folded));
+  $('#casesBtn').addEventListener('click', () => {
+    setFold(false); $('#board').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+    ($('.pbody:not([hidden]) .pchip[aria-pressed="true"]') || $('.pbody:not([hidden]) .pchip')).focus({ preventScroll: true });
+  });
   $$('.pchip').forEach(b => b.addEventListener('click', () => {
     App.exploreId = b.dataset.case; store.set('case', App.exploreId);
     // the stethoscope stays where it is, so two cases can be compared at the same spot
     // drawing a case's sound takes a moment on a slow phone: show the choice first, then do the work
     $$('.pchip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     $('.console').setAttribute('aria-busy', 'true');
-    requestAnimationFrame(() => setTimeout(() => { loadCase(CASE_BY_ID[App.exploreId]); $('.console').removeAttribute('aria-busy'); }));
+    requestAnimationFrame(() => setTimeout(() => { loadCase(CASE_BY_ID[App.exploreId]); $('.console').removeAttribute('aria-busy');
+      if (compact()) { setFold(true, false); $('#casesBtn').focus({ preventScroll: true }); } }));
   }));
 }
 function setBoard(sys) {
@@ -5331,8 +5338,10 @@ function setBoard(sys) {
   for (const [s2, el] of [['heart', '#chipsHeart'], ['lungs', '#chipsLungs'], ['abdomen', '#chipsAbdomen']]) $(el).hidden = s2 !== sys;
 }
 // the list of patients folds away to give the console the screen; the choice is remembered
-function setFold(f) {
-  App.folded = f; store.set('folded', f);
+const compact = () => window.matchMedia('(max-width: 699px), (max-height: 480px)').matches;
+function setFold(f, remember = true) {
+  App.folded = f; if (remember && !compact()) store.set('folded', f);
+  $('#casesBtn').setAttribute('aria-expanded', String(!f));
   $('#board').classList.toggle('folded', f);
   $('#boardPanels').hidden = f;
   const b = $('#foldBtn');
@@ -5708,7 +5717,7 @@ function boot() {
   ro.observe($('#torso')); ro.observe($('#insideCanvas')); ro.observe($('#strip'));
   for (const v of views) v.resize(); strip.resize();
   // which panes are on screen (for the phone mini monitor)
-  const mq = window.matchMedia('(max-width: 860px)'); App.narrow = mq.matches;
+  const mq = window.matchMedia('(max-width: 699px)'); App.narrow = mq.matches;
   if (mq.addEventListener) mq.addEventListener('change', e => { App.narrow = e.matches; });
   const mqMid = window.matchMedia('(max-width: 1239px)'); placeReadout(mqMid.matches);
   if (mqMid.addEventListener) mqMid.addEventListener('change', e => placeReadout(e.matches));
@@ -5717,7 +5726,7 @@ function boot() {
     io.observe($('.device')); io.observe($('#torsoWrap'));
   }
   buildPicker(); wire();
-  setFold(!!store.get('folded', false));
+  setFold(compact() || !!store.get('folded', false), false);
   App.exploreId = CASE_BY_ID[store.get('case', 'vsd')] ? store.get('case', 'vsd') : 'vsd';
   setView('front');
   document.body.dataset.mode = 'explore';
