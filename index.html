@@ -241,10 +241,6 @@ body[data-mode="quiz"] .board { display: none; }
 .scope-dia { fill: color-mix(in srgb, var(--sheet) 40%, transparent); stroke: var(--ink); stroke-width: 1.2; }
 .scope[data-piece="bell"] .scope-bell { fill: color-mix(in srgb, var(--ink) 35%, transparent); }
 .scope[data-piece="bell"] .scope-dia { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
-.tap-hint { position: absolute; left: 50%; top: 76%; transform: translate(-50%, -50%); display: grid; gap: 2px; text-align: center; padding: 12px 16px; border-radius: var(--r-m); background: var(--sheet); border: 1px solid var(--line); pointer-events: none; width: max-content; max-width: 86%; }
-@media (max-width: 699px) { .tap-hint { display: none; } }
-.tap-hint strong { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; }
-.tap-hint span { font-size: 0.875rem; color: var(--ink-2); }
 .breath-pill { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: var(--r-pill); background: var(--sheet); border: 1px solid var(--line); color: var(--ink-2); pointer-events: none; }
 .breath-track { width: 40px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .breath-track i { display: block; height: 100%; background: var(--lung); transform-origin: left center; }
@@ -274,17 +270,23 @@ body[data-mode="quiz"] .board { display: none; }
 .sr-note { font-size: 0.875rem; color: var(--ink-2); }
 
 /* the stethoscope in your hand: what you hear, then what you can change */
-.tray { min-width: 0; display: grid; gap: 4px; align-content: start; }
-.readout { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+/* one object: what you hear on top, what you can change below it */
+.tray { min-width: 0; display: grid; gap: 12px; align-content: start; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 16px; }
+.tray .readout { border-bottom: 1px solid var(--line); padding-bottom: 14px; min-height: 13rem; align-content: start; }
+@media (min-width: 700px) and (max-width: 1239px) {
+  .tray { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+  .tray .sound { flex: 1 1 340px; }
+}
+.readout { display: grid; gap: 10px; min-width: 0; }
 .ro-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .ro-head .btn { flex: none; }
 .spot { margin: 0; display: grid; min-width: 0; }
-.spot-k { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
 .spot-name { font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.01em; }
 .spot-desc { font-size: 0.875rem; color: var(--ink-2); min-height: 1.3em; }
 .hearing { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
 .hearing li { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; align-items: center; font-size: 1rem; }
-.hearing li.quiet { grid-template-columns: 1fr; color: var(--ink-2); }
+.hearing li.quiet { grid-template-columns: 1fr; display: block; color: var(--ink-2); }
+.hearing li.quiet b { color: var(--ink); }
 .hearing .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .hearing .bar i { display: block; height: 100%; background: var(--ink-2); border-radius: 3px; transition: width .18s ease-out; }
 .hearing .k-murmur .bar i { background: var(--accent); }
@@ -296,31 +298,23 @@ body[data-mode="quiz"] .board { display: none; }
 .hearing li.k-perc b, .hearing li.k-voice b { color: var(--ink); }
 /* below the wide layout the readout moves above the child, compact and fixed in height
    (so the body never jumps under a finger) and pinned to the top of the screen while scrolling */
-.patient .readout { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; height: 7rem; overflow: hidden; align-content: start; margin-bottom: 8px; padding: 8px 10px 8px 12px; gap: 5px; border-radius: var(--r-m); background: var(--sheet-2); border-color: var(--line); }
-.patient .ro-head { align-items: center; }
-.patient .spot-k { display: none; }
-.patient .spot-name { font-size: 1.125rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.patient .spot-desc { font-size: 0.875rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; min-height: 0; }
+.patient .readout { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; height: 7rem; overflow: hidden; align-content: start; margin-bottom: 8px; padding: 8px 10px 8px 12px; gap: 5px; border-radius: var(--r-m); background: var(--ground); }
+.patient .ro-head { align-items: flex-start; }
+.patient .patient .spot-name { font-size: 1.125rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.patient .spot-desc { font-size: 0.875rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; line-height: 1.3; min-height: 0; }
 .patient .ro-head .btn { padding: 7px 13px; font-size: 0.875rem; }
 .patient .hearing { display: flex; flex-wrap: wrap; gap: 2px 14px; max-height: 2.9em; overflow: hidden; }
 .patient .hearing li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; line-height: 1.45; }
 .patient .hearing li .bar { width: 26px; height: 5px; flex: none; }
 .patient .hearing li.quiet, .patient .hearing li.k-perc, .patient .hearing li.k-voice { display: block; width: 100%; }
-.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
-.ctl:last-child { border-bottom: 0; }
-/* tablet: the controls sit in one card under the child and the monitor */
-@media (min-width: 700px) and (max-width: 1239px) {
-  .tray { display: flex; flex-wrap: wrap; gap: 0 32px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 2px 18px; }
-  .tray .ctl { border-bottom: 0; padding: 12px 0; }
-}
-.ctl-k { flex-basis: 100%; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .pick { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
 .pick[hidden] { display: none; }
 .pick { max-width: 100%; }
 .pick select { min-width: 0; border: 1px solid var(--line-2); background: var(--sheet); border-radius: var(--r-s); padding: 5px 8px; font-weight: 600; font-size: 0.875rem; color: var(--ink); max-width: 230px; }
 .ctl-note { flex-basis: 100%; margin: 0; font-size: 0.875rem; color: var(--ink-2); max-width: 60ch; }
 .vol { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
-.vol input { width: 120px; height: 44px; margin: 0; accent-color: var(--sys); }
+.vol input { width: 104px; height: 44px; margin: 0; accent-color: var(--sys); }
 
 /* the monitor */
 .device { background: var(--monitor); border-radius: var(--r-l); padding: 12px; color: var(--monitor-ink); min-width: 0; box-shadow: inset 0 0 0 1px var(--monitor-line); }
@@ -521,7 +515,6 @@ body[data-mode="quiz"] .board { display: none; }
         </div>
       </div>
       <div id="torsoWrap" class="torso-wrap" tabindex="0" role="application" aria-label="The child's body. Use arrow keys to move the stethoscope, Escape to lift it.">
-        <div id="tapHint" class="tap-hint"><strong>Tap the chest to listen</strong><span>Drag to slide the stethoscope. Headphones on.</span></div>
         <div id="breathPill" class="breath-pill" aria-live="off"><span id="breathTxt">Breathing in</span><span class="breath-track"><i id="breathBar"></i></span></div>
         <button id="pip" class="pip" hidden data-corner="bl" aria-label="Inside view. Tap to enlarge, drag to move."><canvas id="pipCanvas"></canvas><span id="pipCap" class="pip-cap">Heart</span><svg class="pip-ico" viewBox="0 0 16 16" aria-hidden="true"><path class="grow" d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/><path class="shrink" d="M13 7H9V3M9 7l4.5-4.5M3 9h4v4M7 9l-4.5 4.5"/></svg></button>
       </div>
@@ -531,44 +524,40 @@ body[data-mode="quiz"] .board { display: none; }
     <section class="tray" aria-label="Stethoscope">
       <div class="readout">
         <div class="ro-head">
-          <p class="spot"><span class="spot-k">Listening at</span><span id="spotName" class="spot-name">Stethoscope off the chest</span><span id="spotDesc" class="spot-desc">Tap or drag anywhere on the body.</span></p>
+          <p class="spot"><span id="spotName" class="spot-name"></span><span id="spotDesc" class="spot-desc"></span></p>
           <button id="soundBtn" class="btn primary" aria-pressed="false">Start sound</button>
         </div>
         <ul id="hearing" class="hearing"></ul>
         <p id="heardLive" class="vh" aria-live="polite"></p>
       </div>
       <div class="ctl">
-        <span class="ctl-k">Examine</span>
         <div class="seg small" role="group" aria-label="Examination">
           <button data-tool="listen" aria-pressed="true">Listen</button>
           <button data-tool="percuss" aria-pressed="false">Percuss</button>
-          <button data-tool="voice" aria-pressed="false">Vocal resonance</button>
+          <button data-tool="voice" aria-pressed="false" aria-label="Voice: vocal resonance" title="Vocal resonance">Voice</button>
         </div>
         <div id="voiceOpts" class="seg small" role="group" aria-label="What the child says" hidden>
-          <button data-utt="99" aria-pressed="true">Says "99"</button>
-          <button data-utt="whisper" aria-pressed="false">Whispers</button>
-          <button data-utt="ee" aria-pressed="false">Says "ee"</button>
+          <button data-utt="99" aria-pressed="true">"99"</button>
+          <button data-utt="whisper" aria-pressed="false">Whisper</button>
+          <button data-utt="ee" aria-pressed="false">"ee"</button>
         </div>
         <button id="shakeBtn" class="btn" hidden>Shake (succussion)</button>
       </div>
       <div class="ctl">
-        <span class="ctl-k">Chest piece</span>
         <div class="seg small" role="group" aria-label="Chest piece">
           <button data-piece="diaphragm" aria-pressed="true">Diaphragm</button>
           <button data-piece="bell" aria-pressed="false">Bell</button>
         </div>
       </div>
       <div class="ctl">
-        <span class="ctl-k">Patient</span>
         <div class="seg small" role="group" aria-label="Breathing">
           <button data-breath="normal" aria-pressed="true">Breathing</button>
-          <button data-breath="hold" aria-pressed="false">Holding breath</button>
+          <button data-breath="hold" aria-pressed="false">Hold breath</button>
         </div>
         <label id="manRow" class="pick" hidden><span>Position</span><select id="manSel" aria-label="Position or manoeuvre"></select></label>
         <button id="tSlow" class="toggle" aria-pressed="false">Slow heart rate</button>
       </div>
       <div class="ctl sound">
-        <span class="ctl-k">Sound</span>
         <label class="vol"><span>Volume</span><input id="vol" type="range" min="0" max="100" step="1" value="75"></label>
         <button id="liftBtn" class="btn">Lift stethoscope</button>
         <button id="checkBtn" class="link" title="Plays a deep, a middle and a high tone">Sound check</button>
@@ -1676,7 +1665,7 @@ CASES.push(
     heart: { lesion: 'dcm' }, heatStems: ['s3', 's4'], needsBell: true,
     hear: ['Gallop rhythm: S3 early in diastole and S4 just before S1; at this heart rate they fuse into one (summation gallop)', 'Soft S1', 'Soft pansystolic murmur at the apex from a stretched mitral ring', 'Fast heart rate'],
     why: 'An inflamed, dilated ventricle is stiff and overfilled. Blood rushing in early in diastole meets a ventricle that cannot relax (S3), and the atrium kicks against a full, stiff ventricle (S4).',
-    where: 'Apex with the bell held lightly, ideally with the child on the left side. Press Slow rate to pull S3 and S4 apart.',
+    where: 'Apex with the bell held lightly, ideally with the child on the left side. Press Slow heart rate to pull S3 and S4 apart.',
     pearls: ['A gallop in a tachycardic, sweaty child is heart failure until proved otherwise.', 'An S3 can be normal in a healthy older child; an S4 rarely is.'],
     keySites: ['M'], tips: { M: 'Gallops are low-pitched and at the apex: use the bell.' }, distractors: ['mr', 'vsd-large', 'normal-heart'],
     viva: { timing: ['psm', 'none'], site: 'M', radiation: ['none', 'axilla'], character: 'blowing', hs: 'gallop' },
@@ -5088,8 +5077,8 @@ function loadCase(cs, opt = {}) {
   if (Sound.started) Sound.load(App.rend.S, App.rend.n, App.tl.L, phase); else Clock.set(phase);
   App.heat = null; App.heatCache = {};
   if (!opt.keepInside) setInside(cs.system === 'lungs' ? 'lungs' : cs.system === 'abdomen' ? 'abdomen' : 'heart');
-  $('#tapHint strong').textContent = cs.system === 'abdomen' ? 'Tap the abdomen to listen' : 'Tap the chest to listen';
   App.voiceKey = null;
+  if (!App.pos) setPos(null);
   renderCaseText(); renderNotes(); renderPicker(); renderSpots(); renderRadiation(); renderMan(); renderTools(); updateHeat(); applyGains(); renderPic();
 }
 
@@ -5118,15 +5107,15 @@ function setPos(pos) {
   else sc.classList.remove('on');
   const d = pos ? describeSpot(App.view, pos.x, pos.y) : null;
   const perc = App.tool === 'percuss';
-  $('#spotName').textContent = d ? d.name : perc ? 'Percussion' : 'Stethoscope off the chest';
-  $('#spotDesc').textContent = d ? d.desc : perc ? 'Tap the chest or abdomen with your finger.' : 'Tap or drag anywhere on the body, or pick an area below.';
+  $('#spotName').textContent = d ? d.name : `Tap the ${App.cs && App.cs.system === 'abdomen' ? 'abdomen' : 'chest'}`;
+  $('#spotDesc').textContent = d ? d.desc : perc ? 'Compare the same spot on both sides.' : App.tool === 'voice' ? 'The child keeps saying "99". Compare sides.' : 'Drag to slide. Use headphones.';
   markSpots();
   applyGains();
 }
 // put the stethoscope on a named spot (switching to the back if needed)
 function placeAt(view, x, y) {
   if (App.view !== view) setView(view);
-  ensureAudio(); $('#tapHint').hidden = true;
+  ensureAudio();
   if (App.tool === 'percuss') { percussHere(view, x, y); return; }
   setPos({ view, x, y });
 }
@@ -5134,7 +5123,7 @@ function placeAt(view, x, y) {
 function percussHere(view, x, y) {
   const r = percussAt(App.cs, view, x, y);
   App.lastPerc = r;
-  ensureAudio(); $('#tapHint').hidden = true;
+  ensureAudio();
   if (Sound.started) Sound.playOnce(renderPerc(r.note), 1, false);
   const d = describeSpot(view, x, y);
   $('#spotName').textContent = d.name; $('#spotDesc').textContent = d.desc || '';
@@ -5148,13 +5137,13 @@ function renderHearing(g) {
   const ul = $('#hearing'), quiz = App.mode === 'quiz';
   if (App.tool === 'percuss') {
     const p = App.lastPerc;
-    ul.innerHTML = !p ? '<li class="quiet">Tap a spot to percuss it. Compare the same spot on both sides.</li>'
+    ul.innerHTML = !p ? ''
       : quiz ? '<li class="quiet">Name the note to yourself, then compare the other side.</li>'
         : `<li class="k-perc"><span class="lbl">Percussion note: <b>${NOTE_LABEL[p.note]}</b>, ${p.where}</span></li>`;
     return;
   }
-  if (quiz) { ul.innerHTML = g ? '<li class="quiet">Describe what you hear, then choose a diagnosis below.</li>' : ''; return; }
-  if (!g) { ul.innerHTML = ''; return; }
+  if (quiz) { ul.innerHTML = g ? '' : '<li class="quiet">Listen at several spots, front and back, before you answer.</li>'; return; }
+  if (!g) { ul.innerHTML = !App.cs ? '' : `<li class="quiet"><b>Try:</b> ${App.cs.where.split(/[.;](?:\s|$)/)[0].replace(/^./, c => c.toLowerCase())}.</li>`; return; }
   let html = hearingAt(App.cs, g, { hold: App.tl.hold, HR: App.tl.HR }).map(it => `<li class="k-${it.kind}"><span class="lbl">${it.label}</span><span class="bar"><i style="width:${Math.round(it.v * 100)}%"></i></span></li>`).join('');
   if (App.tool === 'voice' && App.pos) html = `<li class="k-voice"><span class="lbl">Vocal resonance: <b>${vrAt(App.cs, App.pos.view, App.pos.x, App.pos.y).label}</b></span></li>` + html;
   paintHearing(ul, html);
@@ -5188,7 +5177,7 @@ function renderCaseText() {
   $('#caseName').textContent = q ? 'Mystery patient' : cs.name;
   $('#caseAge').textContent = cs.age;
   $('#caseVignette').textContent = cs.vignette;
-  $('#caseTag').textContent = q ? '' : (cs.full || cs.tag || '');
+  $('#caseTag').textContent = q || cs.full === cs.name ? '' : (cs.full || '');
   $('#rates').innerHTML = `<span class="ro hr"><i>HR</i><b>${Math.round(App.tl.HR)}</b></span><span class="ro rr"><i>RR</i><b>${App.tl.hold ? 'held' : Math.round(App.tl.RR)}</b></span>`;
   renderPic();
 }
@@ -5257,11 +5246,8 @@ function setTool(t) {
   $('#voiceOpts').hidden = t !== 'voice';
   $('#torso').classList.toggle('percussing', t === 'percuss');
   App.lastPerc = null;
-  if (t === 'percuss') setPos(null); else applyGains();
-  const hint = { percuss: 'Tap a spot to percuss it, then compare the same spot on the other side.', voice: 'The child keeps saying "99" while you listen. Move the stethoscope and compare sides.' }[t];
-  if (hint && !setTool.seen[t]) { setTool.seen[t] = true; toast(hint); }
+  setPos(t === 'percuss' ? null : App.pos);
 }
-setTool.seen = {};
 function poolHas(sys) { const p = App.quiz.pool; return p === 'all' || p === sys; }
 function renderTools() {
   const quiz = App.mode === 'quiz';
@@ -5285,7 +5271,7 @@ function setMan(id) {
   else { renderMan(); applyGains(); renderCaseText(); }
 }
 function shake() {
-  ensureAudio(); $('#tapHint').hidden = true;
+  ensureAudio();
   abdomen.doShake();
   const cs = App.cs, splash = cs.abd && cs.abd.splash;
   if (Sound.started && splash) {
@@ -5386,7 +5372,7 @@ function renderSpots() {
     }
     if (poolHas('lungs')) html += row('Lungs', take(SPOT_SETS.zones).map(i => siteBtn(i)).join(''));
     if (poolHas('abdomen')) html += row('Abdomen', take(SPOT_SETS.abdomen).map(i => siteBtn(i)).join(''));
-    html += '<p class="sr-note">A spot counts as listened after one second.</p>';
+    html += '<p class="sr-note">Stay a second at each spot.</p>';
   } else if (cs.system === 'heart') {
     html += row('Areas', SPOT_SETS.areas.map(i => siteBtn(i)).join(''));
     const seen = new Set();
@@ -5558,7 +5544,7 @@ function answer(id) {
   setVeil(false);
   renderPic();
   document.body.dataset.sys = cs.system;
-  $('#caseName').textContent = cs.name; $('#caseTag').textContent = cs.full || cs.tag;
+  $('#caseName').textContent = cs.name; $('#caseTag').textContent = cs.full === cs.name ? '' : (cs.full || '');
   $('#score').textContent = `${q.score} / ${q.total}`;
   renderPicker();
   v.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
@@ -5580,7 +5566,7 @@ function wire() {
     e.preventDefault();
     if (App.tool === 'percuss') { percussHere(App.view, p.x, p.y); return; }
     try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-    drag = true; ensureAudio(); $('#tapHint').hidden = true;
+    drag = true; ensureAudio();
     setPos({ view: App.view, x: p.x, y: p.y }); last = { ...p, t: performance.now() };
   });
   svg.addEventListener('pointermove', e => {
@@ -5602,7 +5588,7 @@ function wire() {
     if (!insideTorso(App.view, p.x, p.y)) return;
     App.kbPos = p;
     if (App.tool === 'percuss') { if (!map[e.key]) percussHere(App.view, p.x, p.y); return; }
-    ensureAudio(); $('#tapHint').hidden = true; setPos(p);
+    ensureAudio(); setPos(p);
   });
   $$('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
   $$('[data-inside]').forEach(b => b.addEventListener('click', () => { setInside(b.dataset.inside); }));
@@ -5633,7 +5619,7 @@ function wire() {
   $('#tPause').addEventListener('click', () => setPaused(!App.paused));
   $('#soundBtn').addEventListener('click', () => {
     if (!Sound.started) {
-      ensureAudio(); $('#tapHint').hidden = true;
+      ensureAudio();
       if (!App.pos && App.tool !== 'percuss') setPos({ view: App.view, ...(App.cs.system === 'heart' ? { x: 216, y: 226 } : App.cs.system === 'abdomen' ? { x: 186, y: 400 } : { x: 250, y: 250 }) });
     } else { Sound.on = !Sound.on; Sound.setOutput(); }
     updateSoundBtn();
@@ -5733,7 +5719,8 @@ function boot() {
   loadCase(CASE_BY_ID[App.exploreId]);
   updateSoundBtn();
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
-  document.documentElement.classList.remove('boot'); fitLabels();
+  // reveal once the typefaces are in, so the page does not re-wrap under the reader
+  Promise.race([document.fonts ? document.fonts.ready : 0, new Promise(ok => setTimeout(ok, 800))]).then(() => { document.documentElement.classList.remove('boot'); fitLabels(); });
   requestAnimationFrame(frame);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
