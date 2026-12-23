@@ -1,4 +1,4 @@
-# Stethoscape: design system (v0.8.0)
+# Stethoscape: design system (v0.9.0)
 
 Before v0.8.0 the only design documentation was the comments in the stylesheet. The rules below were
 tested against the running app. Each changed rule cites the screen that triggered the change.
@@ -15,6 +15,14 @@ beside it: quiet, exact, warm. **The child comes first, the sound second, and ev
 - From 700px the child and the monitor sit side by side. *Trigger: 768px tablet, one 3,600px column.*
 - In the quiz, the questions sit where the picture was. While a question is open the monitor shows only the trace.
   *Trigger: quiz at every width. A blank "Inside view hidden" panel held the best place; the answers were 3,395px down on a phone.*
+
+## Comparing two cases
+- One menu starts, changes and stops it. The title is the child you are hearing; the menu names the other.
+- The switch lives on the stethoscope panel, which stays in reach while the page scrolls.
+- **Nothing moves on a switch**: same spot, posture and point in the breath, and the case text keeps the height of
+  the taller case. If a new element changes with the case, reserve its space.
+- The table shows only what differs, from each case's `viva` answers. Don't write separate comparison text.
+- A wrong quiz answer offers the pair straight away.
 
 ## Colour
 - Colour means body system: crimson heart, teal lungs, amber abdomen (`--sys`). Kept from the original rules.

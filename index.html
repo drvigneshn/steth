@@ -358,6 +358,39 @@ body[data-mode="quiz"] .board { display: none; }
 }
 
 /* ---------- quiz ---------- */
+/* two cases at one spot */
+.cmp-sel { min-height: 44px; max-width: 100%; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: var(--r-s); background: var(--sheet); color: var(--ink); font: 600 0.875rem var(--font-body); cursor: pointer; text-overflow: ellipsis; }
+body[data-mode="quiz"] .cmp-sel { display: none; }
+@media (min-width: 1240px) {
+  .casebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+  .casebar p { grid-column: 1 / -1; }
+  .casebar .cmp-sel { grid-column: 2; grid-row: 1; margin-bottom: -4px; }
+}
+/* the arrows on the body say it already; the row is worth more to the child */
+@media (max-width: 1239px) { body[data-pair] #tRad { display: none; } }
+.patient-top .cmp-sel { flex: 1 1 130px; min-width: 0; max-width: 220px; }
+.seg.pair { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-m); }
+.seg.pair[hidden] { display: none; }
+.seg.pair button { white-space: normal; line-height: 1.2; padding: 6px 8px; border-radius: 9px; min-height: 44px; }
+.seg.pair button::after { inset: 0; }
+.patient .seg.pair { background: var(--track); }
+.pchip.paired { box-shadow: inset 0 0 0 1.5px var(--sys); }
+.versus { grid-area: versus; min-width: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-l); padding: 16px; }
+.versus[hidden] { display: none; }
+.versus h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.125rem; line-height: 1.25; }
+.versus table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 1rem; }
+.versus th, .versus td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--line); overflow-wrap: break-word; }
+.versus thead td { border-top: 0; }
+.versus thead th { border-top: 0; font-weight: 600; color: var(--ink-2); font-size: 0.875rem; }
+.versus thead th.on { color: var(--sys); }
+.versus tbody th { font-weight: 400; color: var(--ink-2); font-size: 0.875rem; }
+.versus tr > :first-child { width: clamp(76px, 22%, 160px); }
+.versus td.on { font-weight: 600; }
+.versus p { margin: 8px 0 0; font-size: 0.875rem; color: var(--ink-2); }
+@media (max-width: 380px) { .versus table { font-size: 0.875rem; } .versus th, .versus td { padding-right: 6px; } .versus tr > :first-child { width: 72px; } }
+body[data-pair] .console { grid-template-areas: "case device" "patient device" "tray tray" "versus versus"; }
+@media (min-width: 1240px) { body[data-pair] .console { grid-template-areas: "case case device" "patient tray device" "versus versus versus"; } }
+@media (max-width: 699px) { body[data-pair] .console { grid-template-areas: "case" "patient" "versus" "tray" "device"; } }
 /* while a question is open the monitor shows only the trace; the picture would give the answer away */
 body[data-quiz="open"] .device-head, body[data-quiz="open"] .monitor { display: none; }
 body[data-quiz="open"] .strip-wrap { margin-top: 0; }
@@ -528,6 +561,7 @@ body[data-quiz="open"] #tHeat { display: none; }
       <button id="casesBtn" class="btn" aria-controls="boardPanels" aria-expanded="false">All cases</button>
       <p class="case-line"><span id="caseAge" class="case-age"></span> <span id="caseVignette"></span></p>
       <p id="caseTag" class="case-tag"></p>
+      <select id="cmpSel" class="cmp-sel" aria-label="Compare with another case"></select>
     </section>
 
     <section class="patient" aria-label="Patient">
@@ -551,6 +585,7 @@ body[data-quiz="open"] #tHeat { display: none; }
 
     <section class="tray" aria-label="Stethoscope">
       <div class="readout">
+        <div id="pairSeg" class="seg pair" role="group" aria-label="Which child you are hearing" hidden><button data-side="0" aria-pressed="true"></button><button data-side="1" aria-pressed="false"></button></div>
         <div class="ro-head">
           <p class="spot"><span id="spotName" class="spot-name"></span><span id="spotDesc" class="spot-desc"></span></p>
           <button id="soundBtn" class="btn primary" aria-pressed="false">Start sound</button>
@@ -592,6 +627,8 @@ body[data-quiz="open"] #tHeat { display: none; }
         <p class="ctl-note">Use headphones: phone speakers can't play the low notes. No sound on an iPhone? Turn off silent mode.</p>
       </div>
     </section>
+
+    <section id="versus" class="versus" aria-labelledby="versusT" hidden></section>
 
     <div class="side">
     <section class="device" aria-labelledby="insideTitle">
@@ -647,7 +684,7 @@ body[data-quiz="open"] #tHeat { display: none; }
         <p><strong>No warranty.</strong> Provided free and as is, without warranty of any kind. It collects no personal or patient data; quiz scores stay in this browser.</p>
       </div>
     </section>
-        <div class="pm-row"><a class="pmark" href="https://pediaos.com/" target="_blank" rel="noopener"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0e3b4f"/><path d="M50 78C24 60 16 47 16 36c0-10 8-17 17-17 8 0 13 5 17 11 4-6 9-11 17-11 9 0 17 7 17 17 0 11-8 24-34 42z" fill="#ff7a59"/><polyline points="22,46 38,46 44,34 52,60 58,42 62,46 78,46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A <b>PediaOS</b> product</span></a><a href="mailto:contact@pediaos.com">Contact</a><a href="privacy.html">Privacy</a><span class="cr">Imagined by Dr Vignesh N · © 2026 PediaOS</span><span class="ver">Stethoscape v0.8.1, free to use</span></div>
+        <div class="pm-row"><a class="pmark" href="https://pediaos.com/" target="_blank" rel="noopener"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0e3b4f"/><path d="M50 78C24 60 16 47 16 36c0-10 8-17 17-17 8 0 13 5 17 11 4-6 9-11 17-11 9 0 17 7 17 17 0 11-8 24-34 42z" fill="#ff7a59"/><polyline points="22,46 38,46 44,34 52,60 58,42 62,46 78,46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A <b>PediaOS</b> product</span></a><a href="mailto:contact@pediaos.com">Contact</a><a href="privacy.html">Privacy</a><span class="cr">Imagined by Dr Vignesh N · © 2026 PediaOS</span><span class="ver">Stethoscape v0.9.0, free to use</span></div>
   </footer>
   <div id="toast" class="toast" role="status" hidden></div>
 </div>
@@ -2406,7 +2443,7 @@ const Sound = {
   },
   load(S, n, L, phase) {
     const c = this.ctx; if (!c) return;
-    for (const k in this.nodes) { try { this.nodes[k].src.stop(); } catch (e) { /* already stopped */ } this.nodes[k].src.disconnect(); }
+    for (const k in this.nodes) { const o = this.nodes[k]; o.g.gain.cancelScheduledValues(c.currentTime); o.g.gain.setTargetAtTime(0, c.currentTime, 0.012); try { o.src.stop(c.currentTime + 0.08); } catch (e) { /* already stopped */ } }
     this.nodes = {};
     const t0 = c.currentTime + 0.06;
     this.L = L; this.t0 = t0 - phase;
@@ -4979,7 +5016,7 @@ const store = {
 };
 
 const App = {
-  mode: 'explore', cs: null, view: 'front', inside: 'heart', pic: 'anatomy', pos: null, pending: null,
+  mode: 'explore', cs: null, pair: null, view: 'front', inside: 'heart', pic: 'anatomy', pos: null, pending: null,
   landmarks: true, heatOn: false, radOn: true, labels: true, paused: false, slow: false, hold: false,
   tool: 'listen', utt: '99', man: 'sit', voiceKey: null, lastPerc: null, kbPos: null,
   gains: null, tl: null, rend: null, heat: null, heatCache: {}, exploreId: 'vsd',
@@ -5081,13 +5118,25 @@ function ensureAudio() {
   } catch (e) { toast("Sound couldn't start in this browser. The animation still works."); }
 }
 
+// a case's timeline and sound for the current breath, rate and posture. The last two are kept, so a pair switches at once
+const drawn = new Map();
+function drawCase(cs) {
+  const man = cs.system === 'heart' ? MAN_BY_ID[App.man] : null, hold = App.hold || !!(man && man.hold);
+  const key = [cs.id, hold, App.slow, cs.click && cs.click.kind === 'msc' ? MAN_CLICK[App.man] : ''].join();
+  let d = drawn.get(key);
+  if (!d) { const tl = makeTimeline(cs, { hold, slow: App.slow, clickFrac: MAN_CLICK[App.man] }); d = { tl, rend: renderCase(cs, tl), heat: null, heatCache: {} }; }
+  drawn.delete(key); drawn.set(key, d);
+  if (drawn.size > 2) drawn.delete(drawn.keys().next().value);
+  return d;
+}
 function loadCase(cs, opt = {}) {
-  if (!App.cs || App.cs.id !== cs.id) App.man = cs.defaultPos || 'sit';
+  if (!opt.swap && (!App.cs || App.cs.id !== cs.id)) App.man = cs.defaultPos || 'sit';
+  const was = App.tl, now = Clock.now();
   App.cs = cs;
-  const man = cs.system === 'heart' ? MAN_BY_ID[App.man] : null;
-  const phase = opt.keepPhase ? Clock.now() : 0;
-  App.tl = makeTimeline(cs, { hold: App.hold || !!(man && man.hold), slow: App.slow, clickFrac: MAN_CLICK[App.man] });
-  App.rend = renderCase(cs, App.tl);
+  const d = App.drawn = drawCase(cs);
+  App.tl = d.tl; App.rend = d.rend;
+  // switching between a pair carries on from the same point in the breath
+  const phase = opt.keepPhase ? now : opt.swap && was && !was.hold && !d.tl.hold ? was.resp(was.wrap(now)).r * d.tl.Tb : 0;
   heart.setCase(cs, App.tl, App.rend.ev);
   lungs.setCase(cs, App.tl, App.rend.ev);
   abdomen.setCase(cs, App.tl, App.rend.ev);
@@ -5095,11 +5144,12 @@ function loadCase(cs, opt = {}) {
   xray.setCase(cs, App.tl, App.rend.ev); usv.setCase(cs, App.tl, App.rend.ev);
   strip.setData(App.rend, App.tl);
   if (Sound.started) Sound.load(App.rend.S, App.rend.n, App.tl.L, phase); else Clock.set(phase);
-  App.heat = null; App.heatCache = {};
+  App.heat = d.heat; App.heatCache = d.heatCache;
   if (!opt.keepInside) setInside(cs.system === 'lungs' ? 'lungs' : cs.system === 'abdomen' ? 'abdomen' : 'heart');
   App.voiceKey = null;
   if (!App.pos) setPos(null);
-  renderCaseText(); renderNotes(); renderPicker(); renderSpots(); renderRadiation(); renderMan(); renderTools(); updateHeat(); applyGains(); renderPic();
+  renderCaseText(); renderNotes(); renderPicker(); renderSpots(); renderRadiation(); renderMan(); renderTools(); updateHeat(); applyGains(); renderPic(); renderCompare();
+  if (App.pair) { clearTimeout(loadCase.h); loadCase.h = setTimeout(() => { if (App.pair) drawCase(otherCase()); }, 80); }
 }
 
 function applyGains() {
@@ -5165,6 +5215,10 @@ function renderHearing(g) {
     return;
   }
   if (quiz) { ul.innerHTML = g ? '' : '<li class="quiet">Listen at several spots, front and back, before you answer.</li>'; return; }
+  if (!g && App.pair) {
+    const both = [...new Set(App.pair.flatMap(id => CASE_BY_ID[id].keySites))].slice(0, 2).map(id => (SITES.find(s => s.id === id) || {}).name).filter(Boolean);
+    ul.innerHTML = `<li class="quiet"><b>Try:</b> ${both.join(', then ')}. Switch at each.</li>`; return;
+  }
   if (!g) { ul.innerHTML = !App.cs ? '' : `<li class="quiet"><b>Try:</b> ${App.cs.where.split(/[.;](?:\s|$)/)[0].replace(/^./, c => c.toLowerCase())}.</li>`; return; }
   let html = hearingAt(App.cs, g, { hold: App.tl.hold, HR: App.tl.HR }).map(it => `<li class="k-${it.kind}"><span class="lbl">${it.label}</span><span class="bar"><i style="width:${Math.round(it.v * 100)}%"></i></span></li>`).join('');
   if (App.tool === 'voice' && App.pos) html = `<li class="k-voice"><span class="lbl">Vocal resonance: <b>${vrAt(App.cs, App.pos.view, App.pos.x, App.pos.y).label}</b></span></li>` + html;
@@ -5193,13 +5247,16 @@ function fitLabels() {
   });
 }
 
-function renderCaseText() {
-  const cs = App.cs, q = App.mode === 'quiz';
-  document.body.dataset.sys = q && !App.quiz.answered ? 'quiz' : cs.system;
+function caseText(cs, q) {
   $('#caseName').textContent = q ? 'Mystery patient' : cs.name;
   $('#caseAge').textContent = cs.age;
   $('#caseVignette').textContent = cs.vignette;
   $('#caseTag').textContent = q || cs.full === cs.name ? '' : (cs.full || '');
+}
+function renderCaseText() {
+  const cs = App.cs, q = App.mode === 'quiz';
+  document.body.dataset.sys = q && !App.quiz.answered ? 'quiz' : cs.system;
+  caseText(cs, q);
   $('#rates').innerHTML = `<span class="ro hr"><i>HR</i><b>${Math.round(App.tl.HR)}</b></span><span class="ro rr"><i>RR</i><b>${App.tl.hold ? 'held' : Math.round(App.tl.RR)}</b></span>`;
   renderPic();
 }
@@ -5238,7 +5295,7 @@ const HEAT_RGB = { heart: [214, 38, 76], lungs: [14, 168, 160], abdomen: [196, 1
 function updateHeat() {
   const img = $('#heat');
   if (!App.heatOn || blind()) { img.setAttribute('opacity', '0'); return; }
-  if (!App.heat) App.heat = makeHeat(App.cs);
+  if (!App.heat) App.heat = App.drawn.heat = makeHeat(App.cs);
   if (!App.heatCache[App.view]) App.heatCache[App.view] = heatImage(App.view, App.heat.fn, HEAT_RGB[App.cs.system], App.heat.silentFn);
   img.setAttribute('href', App.heatCache[App.view]); img.setAttribute('opacity', '1');
 }
@@ -5304,6 +5361,67 @@ function shake() {
   if (App.mode === 'explore') toast(splash ? 'Splash: fluid and air sloshing in a stomach that cannot empty.' : 'No splash: the stomach is emptying normally.');
 }
 
+// ---------- compare two cases at the same spot ----------
+const otherCase = () => CASE_BY_ID[App.pair[0] === App.cs.id ? App.pair[1] : App.pair[0]];
+const caseLabel = c => c.chip ? c.chip[1] : c.name;
+function startCompare(id) {
+  App.pair = [App.cs.id, id]; steadyCase(); renderCompare(); renderRadiation(); renderHearing(App.gains);
+  $('.console').setAttribute('aria-busy', 'true');
+  requestAnimationFrame(() => setTimeout(() => { if (App.pair) drawCase(otherCase()); $('.console').removeAttribute('aria-busy'); }));
+}
+function stopCompare() {
+  if (!App.pair) return;
+  App.pair = null; steadyCase();
+  if (App.cs) { renderCompare(); renderRadiation(); renderHearing(App.gains); }
+}
+function swapCase(id) {
+  if (!App.pair || App.cs.id === id) return;
+  App.exploreId = id; store.set('case', id);
+  loadCase(CASE_BY_ID[id], { swap: true, keepInside: true });
+}
+// hold the case text at the taller of the two, so the child does not move when you switch
+function steadyCase() {
+  const bar = $('.casebar'); bar.style.minHeight = '';
+  // the switch says which child is heard; don't read the whole history out each time
+  bar.setAttribute('aria-live', App.pair ? 'off' : 'polite');
+  if (!App.pair) return;
+  const cs = App.cs, tall = App.pair.map(id => { caseText(CASE_BY_ID[id]); return bar.getBoundingClientRect().height; });
+  caseText(cs); bar.style.minHeight = Math.ceil(Math.max(...tall)) + 'px';
+}
+function renderCompare() {
+  const cs = App.cs, on = !!App.pair, sel = $('#cmpSel'), other = on ? otherCase() : null;
+  document.body.toggleAttribute('data-pair', on);
+  const like = cs.distractors.map(id => CASE_BY_ID[id]).filter(c => c && c.id !== cs.id);
+  const rest = CASES.filter(c => c.system === cs.system && c.id !== cs.id && !like.includes(c));
+  const opts = l => l.map(c => `<option value="${c.id}">${c === other ? 'vs ' : ''}${caseLabel(c)}</option>`).join('');
+  sel.innerHTML = `<option value="">${on ? 'Stop comparing' : 'Compare with\u2026'}</option><optgroup label="Easily confused">${opts(like)}</optgroup><optgroup label="Others">${opts(rest)}</optgroup>`;
+  sel.value = other ? other.id : '';
+  $('#pairSeg').hidden = !on; $('#versus').hidden = !on;
+  $$('.pchip').forEach(b => b.classList.toggle('paired', on && b.dataset.case === other.id));
+  $('#torsoWrap').setAttribute('aria-label', "The child's body. Use arrow keys to move the stethoscope, Escape to lift it" + (on ? ', C to switch between the two children.' : '.'));
+  if (!on) return;
+  const two = App.pair.map(id => CASE_BY_ID[id]);
+  $$('#pairSeg button').forEach((b, i) => { b.textContent = caseLabel(two[i]); b.setAttribute('aria-pressed', String(two[i] === cs)); });
+  $('#versus').innerHTML = versusHTML(two);
+}
+// only what differs, from the same findings the quiz marks against
+function versusHTML(two) {
+  const low = (f, s) => f.k === 'site' ? s : s[0].toLowerCase() + s.slice(1);
+  const say = (f, c) => { const v = c.viva && c.viva[f.k]; return v == null ? '\u2013' : [].concat(v).map(x => (f.o.find(o => o[0] === x) || [x, x])[1]).map((s, i) => i ? low(f, s) : s).join(' or '); };
+  const on = c => c === App.cs ? ' class="on"' : '', same = [];
+  let rows = '';
+  for (const f of VIVA[two[0].system]) {
+    const a = say(f, two[0]), b = say(f, two[1]);
+    if (a === b) { if (a !== '\u2013') same.push(`${f.h.toLowerCase()} (${low(f, a)})`); continue; }
+    rows += `<tr><th scope="row">${f.h}</th><td${on(two[0])}>${a}</td><td${on(two[1])}>${b}</td></tr>`;
+  }
+  return `<h2 id="versusT">What tells them apart</h2><table><thead><tr><td></td>${two.map(c => `<th scope="col"${on(c)}>${caseLabel(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${same.length ? `<p>Same in both: ${same.join(', ')}.</p>` : ''}`;
+}
+// below the wide layout the menu shares the row with Front and Back, so it never pushes the child down
+function placeCompare(mid) {
+  if (mid) $('.patient-top').insertBefore($('#cmpSel'), $('.layers')); else $('.casebar').append($('#cmpSel'));
+}
+
 // ---------- condition picker ----------
 function buildPicker() {
   const order = id => { const i = CHIP_ORDER.indexOf(id); return i < 0 ? 999 : i; };
@@ -5331,6 +5449,7 @@ function buildPicker() {
     ($('.pbody:not([hidden]) .pchip[aria-pressed="true"]') || $('.pbody:not([hidden]) .pchip')).focus({ preventScroll: true });
   });
   $$('.pchip').forEach(b => b.addEventListener('click', () => {
+    stopCompare();
     App.exploreId = b.dataset.case; store.set('case', App.exploreId);
     // the stethoscope stays where it is, so two cases can be compared at the same spot
     // drawing a case's sound takes a moment on a slow phone: show the choice first, then do the work
@@ -5427,7 +5546,9 @@ const AREA_MARKS = SITES.filter(st => st.mark);
 function renderRadiation() {
   const g = $('#radiation'); if (!g || !App.cs) return;
   const all = App.cs.system === 'heart' ? radiationOf(App.cs) : [];
-  $('#tRad').hidden = App.mode !== 'explore' || !all.length;
+  // while comparing, the button stays put if either child has radiation, so nothing shifts on a switch
+  $('#tRad').hidden = App.mode !== 'explore' || !(all.length || (App.pair && App.pair.some(id => radiationOf(CASE_BY_ID[id]).length)));
+  $('#tRad').disabled = !all.length;
   if (App.mode !== 'explore' || !App.radOn || !all.length) { g.innerHTML = ''; return; }
   const f = v => v.toFixed(1);
   let html = '';
@@ -5489,7 +5610,7 @@ function setMode(m) {
   $('#quiz').hidden = $('#quizBar').hidden = m !== 'quiz';
   setVeil(m === 'quiz');
   if (m !== 'quiz') { $('#review').hidden = true; delete document.body.dataset.quiz; }
-  setPos(null);
+  setPos(null); stopCompare();
   if (m === 'quiz') newQuizCase();
   else loadCase(CASE_BY_ID[App.exploreId]);
 }
@@ -5560,7 +5681,7 @@ function answer(id) {
   if (cs.needsBell && q.bell < 0.8) tips.push('Switch to the bell at the apex: low-pitched sounds are filtered out by the diaphragm.');
   if (cs.system === 'lungs' && !['IS', 'LIS', 'LUZ', 'RUZ', 'LLZ', 'RLZ', 'LB', 'RB'].some(s => q.visited[s])) tips.push('Turn the child over: most of each lower lobe is heard from the back.');
   const tipHTML = tips.length ? `<div class="tips"><h3>Technique</h3>${listHTML([...new Set(tips)])}</div>` : '<div class="tips good"><h3>Technique</h3><p>You listened at all the key spots for this case.</p></div>';
-  $('#feedback').innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}"><p><strong>${ok ? 'Correct' : 'Not quite'}</strong>Diagnosis: ${cs.full || cs.name}.</p><button class="btn primary" id="nextBtn">Next patient</button></div>${tipHTML}`;
+  $('#feedback').innerHTML = `<div class="verdict ${ok ? 'ok' : 'no'}"><p><strong>${ok ? 'Correct' : 'Not quite'}</strong>Diagnosis: ${cs.full || cs.name}.</p>${ok ? '' : `<button class="btn" id="cmpBtn">Compare with ${caseLabel(CASE_BY_ID[id])}</button>`}<button class="btn primary" id="nextBtn">Next patient</button></div>${tipHTML}`;
   // the marked answers move out of the way, above the teaching notes
   $('#review').append($('#quizBody')); $('#review').hidden = false;
   $('#vivaBox').open = tried.length > 0;
@@ -5568,6 +5689,10 @@ function answer(id) {
   $('#feedback').hidden = false;
   const v = $('#feedback .verdict'); v.tabIndex = -1; v.focus({ preventScroll: true });
   $('#nextBtn').addEventListener('click', () => { newQuizCase(); $('.casebar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); $('#torsoWrap').focus({ preventScroll: true }); });
+  if (!ok) $('#cmpBtn').addEventListener('click', () => {
+    App.exploreId = cs.id; store.set('case', cs.id); setMode('explore'); startCompare(id);
+    $('.casebar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); $('#torsoWrap').focus({ preventScroll: true });
+  });
   setVeil(false);
   renderPic();
   document.body.dataset.sys = cs.system;
@@ -5608,6 +5733,7 @@ function wire() {
   $('#torsoWrap').addEventListener('keydown', e => {
     const st = e.shiftKey ? 18 : 6, map = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] };
     if (e.key === 'Escape') { setPos(null); return; }
+    if (App.pair && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) { swapCase(otherCase().id); return; }
     if (!map[e.key] && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     const base = App.pos || App.kbPos || { view: App.view, x: 216, y: 226 }, p = { ...base, view: App.view };
@@ -5658,6 +5784,9 @@ function wire() {
     Sound.playOnce(renderTestTones(), 1, false);
     toast('Three tones: deep, middle, high. If you cannot hear the deep one, use headphones.');
   });
+  $('#cmpSel').addEventListener('change', e => { if (e.target.value) startCompare(e.target.value); else stopCompare(); });
+  $$('#pairSeg button').forEach((b, i) => b.addEventListener('click', () => swapCase(App.pair[i])));
+  window.addEventListener('resize', () => { if (App.pair) steadyCase(); });
   $('#liftBtn').addEventListener('click', () => setPos(null));
   $('#vol').addEventListener('input', e => { Sound.volume = e.target.value / 100; Sound.setOutput(); });
   $$('[data-pool]').forEach(b => b.addEventListener('click', () => { App.quiz.pool = b.dataset.pool; newQuizCase(); }));
@@ -5733,8 +5862,8 @@ function boot() {
   // which panes are on screen (for the phone mini monitor)
   const mq = window.matchMedia('(max-width: 699px)'); App.narrow = mq.matches;
   if (mq.addEventListener) mq.addEventListener('change', e => { App.narrow = e.matches; });
-  const mqMid = window.matchMedia('(max-width: 1239px)'); placeReadout(mqMid.matches);
-  if (mqMid.addEventListener) mqMid.addEventListener('change', e => placeReadout(e.matches));
+  const mqMid = window.matchMedia('(max-width: 1239px)'); placeReadout(mqMid.matches); placeCompare(mqMid.matches);
+  if (mqMid.addEventListener) mqMid.addEventListener('change', e => { placeReadout(e.matches); placeCompare(e.matches); if (App.pair) steadyCase(); });
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => { for (const e of es) { if (e.target.classList.contains('device')) App.deviceSeen = e.intersectionRatio > 0.35; else App.patientSeen = e.isIntersecting; } }, { threshold: [0, 0.35, 0.6] });
     io.observe($('.device')); io.observe($('#torsoWrap'));
